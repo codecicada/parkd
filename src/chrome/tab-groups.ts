@@ -2,7 +2,7 @@ import { loadSettings, SETTINGS_KEY } from "../core/settings";
 import type { TabGroupInfo } from "../core/tab-groups";
 import { TAB_GROUP_COLORS, type Group, type TabGroupColor } from "../core/types";
 
-const TAB_GROUPS: chrome.permissions.Permissions = { permissions: ["tabGroups"] };
+export const TAB_GROUPS: chrome.permissions.Permissions = { permissions: ["tabGroups"] };
 
 /** Whether the optional `tabGroups` permission is granted now; it can be removed at any time. */
 export async function tabGroupsGranted(): Promise<boolean> {

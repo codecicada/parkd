@@ -28,9 +28,10 @@
 
 ## 3. Options page
 
-- [ ] 3.1 Add `optional_permissions: ["tabGroups"]` to `public/manifest.json`; in `options.html` and `src/options/options.ts` add a "Keep Chrome tab groups when parking" checkbox that requests the permission from its `change` handler, saves `true` only if granted and unticks otherwise, and on untick saves `false` and removes the permission; save through `updateSettings`; verify with `npm run typecheck`, `npm run package`, and that `dist/manifest.json` names `tabGroups` only under `optional_permissions`
+- [x] 3.1 Add `optional_permissions: ["tabGroups"]` to `public/manifest.json`; in `options.html` and `src/options/options.ts` add a "Keep Chrome tab groups when parking" checkbox that requests the permission from its `change` handler, saves `true` only if granted and unticks otherwise, and on untick saves `false` and removes the permission; save through `updateSettings`; verify with `npm run typecheck`, `npm run package`, and that `dist/manifest.json` names `tabGroups` only under `optional_permissions`
   - tdd: no — page wiring with no test harness; checked in Chrome in 4.2
   - Accept: `permissions` stays `["tabs", "storage"]`; ticking one box does not change the other ("Turn the option on", "Refuse the permission")
+  - verified: typecheck and package exit 0; `dist/manifest.json` has `permissions` `["tabs","storage"]` and `optional_permissions` `["tabGroups"]`; `dist/options.html` holds the `keep-tab-groups` box
 - [ ] 3.2 Describe the option and the optional `tabGroups` permission in `README.md`, `store/listing.md` and `PRIVACY.md`, including their permission tables; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each says the option is off by default, asks for `tabGroups` only when turned on, and what the permission is used for
