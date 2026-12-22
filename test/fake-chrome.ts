@@ -199,6 +199,7 @@ export function installFakeChrome(): FakeChrome {
       },
     },
     windows: {
+      WINDOW_ID_NONE: -1,
       create: async ({ url, focused }: { url: string; focused?: boolean }) => {
         if (unopenable.has(url)) throw new Error(`cannot open ${url}`);
         const id = nextWindowId++;

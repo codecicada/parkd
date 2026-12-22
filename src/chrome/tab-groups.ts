@@ -1,6 +1,6 @@
 import { loadSettings, SETTINGS_KEY } from "../core/settings";
 import type { TabGroupInfo } from "../core/tab-groups";
-import { TAB_GROUP_COLORS, type TabGroupColor } from "../core/types";
+import { TAB_GROUP_COLORS, type Group, type TabGroupColor } from "../core/types";
 
 const TAB_GROUPS: chrome.permissions.Permissions = { permissions: ["tabGroups"] };
 
@@ -32,4 +32,24 @@ export async function readTabGroups(ids: Iterable<number>): Promise<Map<number, 
     info.set(unique[i]!, { title: result.value.title, color: result.value.color });
   });
   return info;
+}
+
+/**
+ * Puts restored tabs back into one expanded Chrome tab group with the group's name and
+ * colour. Only a coloured group, with `tabGroups` granted, is regrouped. A failure is logged
+ * and the tabs stay open as they are.
+ */
+export async function regroup(
+  group: Pick<Group, "name" | "color">,
+  tabIds: number[],
+  windowId: number,
+): Promise<void> {
+  const [first, ...rest] = tabIds;
+  if (!group.color || first === undefined || !(await tabGroupsGranted())) return;
+  try {
+    const id = await chrome.tabs.group({ tabIds: [first, ...rest], createProperties: { windowId } });
+    await chrome.tabGroups.update(id, { title: group.name ?? "", color: group.color, collapsed: false });
+  } catch (error) {
+    console.error("parkd: regrouping restored tabs failed", error);
+  }
 }

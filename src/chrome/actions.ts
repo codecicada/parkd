@@ -13,6 +13,7 @@ import {
 import { parseImport } from "../core/transfer";
 import type { Deleted, ParkdState, ParkedTab } from "../core/types";
 import { clearUndo, readState, readUndo, serialize, writeState, writeUndo } from "./store";
+import { regroup } from "./tab-groups";
 
 export type Action =
   | { type: "restoreTab"; groupId: string; tabId: string }
@@ -200,21 +201,24 @@ async function apply(
     case "restoreTab": {
       const tab = findGroup(state, action.groupId)?.tabs.find((t) => t.id === action.tabId);
       if (!tab) return state;
+      // One tab opens on its own, never in a tab group.
       const opened = await openTabs([tab], windowId, true);
       return removeOpened(state, action.groupId, [tab], opened);
     }
     case "restoreGroup": {
       const group = findGroup(state, action.groupId);
       if (!group) return state;
-      const opened = action.newWindow
+      const { opened, windowId: openedIn } = action.newWindow
         ? await openInNewWindow(group.tabs)
-        : await openTabs(group.tabs, windowId, false);
+        : { opened: await openTabs(group.tabs, windowId, false), windowId };
+      await regroup(group, opened.filter(isId), openedIn);
       return removeOpened(state, group.id, group.tabs, opened);
     }
     case "restoreAll": {
       let next = state;
       for (const group of sortedGroups(state)) {
         const opened = await openTabs(group.tabs, windowId, false);
+        await regroup(group, opened.filter(isId), windowId);
         next = removeOpened(next, group.id, group.tabs, opened);
       }
       return next;
@@ -229,18 +233,25 @@ async function apply(
   }
 }
 
+/** Per parked tab, the id of the browser tab it opened as; `undefined` if it did not open. */
+type Opened = (number | undefined)[];
+
+/** A real tab id, which can be grouped; -1 marks a tab that opened without one. */
+const isId = (id: number | undefined): id is number => id !== undefined && id >= 0;
+
 /**
  * Opens tabs in order, one at a time so they keep that order in the tab strip.
- * Returns, per tab, whether it opened; a tab that fails to open stays parked.
+ * A tab that fails to open stays parked.
  */
-async function openTabs(tabs: ParkedTab[], windowId: number, active: boolean): Promise<boolean[]> {
-  const opened: boolean[] = [];
+async function openTabs(tabs: ParkedTab[], windowId: number, active: boolean): Promise<Opened> {
+  const opened: Opened = [];
   for (const tab of tabs) {
     try {
-      await chrome.tabs.create({ windowId, url: tab.url, active });
-      opened.push(true);
+      const created = await chrome.tabs.create({ windowId, url: tab.url, active });
+      // A tab Chrome opened without an id still left the list; it just cannot be grouped.
+      opened.push(created?.id ?? -1);
     } catch {
-      opened.push(false);
+      opened.push(undefined);
     }
   }
   return opened;
@@ -248,21 +259,25 @@ async function openTabs(tabs: ParkedTab[], windowId: number, active: boolean): P
 
 /**
  * Opens tabs in one new window: the window opens with the first tab that opens, and the rest
- * follow in order. Returns, per tab, whether it opened; if none opens, no window is created.
+ * follow in order. If none opens, no window is created.
  */
-async function openInNewWindow(tabs: ParkedTab[]): Promise<boolean[]> {
-  const opened: boolean[] = [];
+async function openInNewWindow(tabs: ParkedTab[]): Promise<{ opened: Opened; windowId: number }> {
+  const opened: Opened = [];
   for (const [i, tab] of tabs.entries()) {
     try {
       const window = await chrome.windows.create({ url: tab.url, focused: true });
-      opened.push(true);
+      opened.push(window?.tabs?.[0]?.id ?? -1);
       if (window?.id === undefined) break;
-      return [...opened, ...(await openTabs(tabs.slice(i + 1), window.id, false))];
+      const rest = await openTabs(tabs.slice(i + 1), window.id, false);
+      return { opened: [...opened, ...rest], windowId: window.id };
     } catch {
-      opened.push(false);
+      opened.push(undefined);
     }
   }
-  return [...opened, ...tabs.slice(opened.length).map(() => false)];
+  return {
+    opened: [...opened, ...tabs.slice(opened.length).map(() => undefined)],
+    windowId: chrome.windows.WINDOW_ID_NONE,
+  };
 }
 
 /** Takes the tabs that opened off the list. A kept group stays as it is. */
@@ -270,11 +285,11 @@ function removeOpened(
   state: ParkdState,
   groupId: string,
   tabs: ParkedTab[],
-  opened: boolean[],
+  opened: Opened,
 ): ParkdState {
   if (findGroup(state, groupId)?.keep) return state;
   return tabs.reduce(
-    (next, tab, i) => (opened[i] ? removeTab(next, groupId, tab.id) : next),
+    (next, tab, i) => (opened[i] !== undefined ? removeTab(next, groupId, tab.id) : next),
     state,
   );
 }

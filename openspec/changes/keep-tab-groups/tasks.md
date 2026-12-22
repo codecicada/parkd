@@ -21,8 +21,9 @@
   - tdd: yes — `parkWindow` saves one group today
   - red: AssertionError: expected [ { name: undefined, …(3) } ] to deeply equal [ { name: 'Work', …(3) }, …(2) ]
   - Accept: with the option on and the permission granted, a window with a blue "Work" group, a red unnamed group and a loose tab saves three groups as in "Park tab groups", in that order, and closes every parked tab; with the option off, or the permission missing, it saves one group ("Off by default", "Park tab groups")
-- [ ] 2.2 Make `openTabs` and `openInNewWindow` in `src/chrome/actions.ts` return opened tab ids, and regroup a coloured group after `restoreGroup` (current or new window) and each group of `restoreAll` when `tabGroups` is granted, with `chrome.tabs.group` and `chrome.tabGroups.update({ title, color, collapsed: false })`; never in `restoreTab`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
+- [x] 2.2 Make `openTabs` and `openInNewWindow` in `src/chrome/actions.ts` return opened tab ids, and regroup a coloured group after `restoreGroup` (current or new window) and each group of `restoreAll` when `tabGroups` is granted, with `chrome.tabs.group` and `chrome.tabGroups.update({ title, color, collapsed: false })`; never in `restoreTab`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
   - tdd: yes — restore never groups today
+  - red: AssertionError: expected [] to deeply equal [ { title: 'Work', …(4) } ]
   - Accept: restoring a blue "Work" group holding A and B makes one expanded tab group titled "Work", blue, holding both, in the current or the new window; restoring A alone groups nothing; without the permission nothing is grouped and the group leaves the list as before; an unnamed coloured group gets an empty title ("Restore a tab group", "Restore one tab of a tab group", "Permission removed")
 
 ## 3. Options page
