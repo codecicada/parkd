@@ -1,6 +1,7 @@
 import { keyboardTarget, NAME_MAX, sortedGroups, type Direction } from "../core/groups";
 import type { Action } from "../chrome/actions";
 import { filterGroups } from "../core/filter";
+import { faviconUrl } from "./favicon";
 import type { Group, ParkdState, ParkedTab } from "../core/types";
 
 export type Dispatch = (action: Action) => void;
@@ -14,6 +15,22 @@ const TAB_TYPE = "application/x-parkd-tab";
 
 /** The tab being dragged from this page, if any. */
 let dragging: { groupId: string; tabId: string } | undefined;
+
+/**
+ * The site's icon from Chrome's own icon cache, as decoration: the title link still names
+ * the tab, and the image neither drags nor takes focus.
+ */
+function favicon(pageUrl: string): HTMLImageElement {
+  const icon = document.createElement("img");
+  icon.className = "favicon";
+  icon.src = faviconUrl(pageUrl, chrome.runtime.getURL("/_favicon/"));
+  icon.alt = "";
+  icon.width = 16;
+  icon.height = 16;
+  icon.setAttribute("loading", "lazy");
+  icon.setAttribute("draggable", "false");
+  return icon;
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -237,6 +254,7 @@ function renderGroup(
       });
     }
     item.append(
+      favicon(tab.url),
       link,
       button("×", "remove", "Remove without opening", () =>
         dispatch({ type: "deleteTab", groupId: group.id, tabId: tab.id }),

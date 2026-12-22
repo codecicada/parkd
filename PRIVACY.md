@@ -46,6 +46,8 @@ put that text on your clipboard. Where you paste it is up to you.
 - `tabs`: read the URL and title of the tabs you park, close them, and reopen them.
 - `storage`: keep your parked tabs and your options in local extension storage, and your
   latest delete in session storage so it can be undone.
+- `favicon`: show each parked tab's site icon on the list page, read from Chrome's own icon
+  cache. parkd stores no icon and asks no website for one.
 - `tabGroups` (optional): asked for only when you turn on keeping tab groups, to read a tab
   group's name and colour when you park and set them again when you restore. Turning the
   option off gives it back.

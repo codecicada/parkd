@@ -74,7 +74,7 @@ The list page SHALL be reused when it is already open, never duplicated.
 - **THEN** that list page is focused and no second one is opened
 
 ### Requirement: Show parked groups
-The list page SHALL show every group, newest first, each with its name when it has one, its save date and time, its tab count, and each tab's title linked to its URL.
+The list page SHALL show every group, newest first, each with its name when it has one, its save date and time, its tab count, and each tab's title linked to its URL. Each tab SHALL show its site's icon before its title, read from Chrome's local icon cache, without parkd storing the icon or making a network request.
 
 #### Scenario: Two groups
 - **GIVEN** a group saved yesterday and a group saved today
@@ -95,6 +95,20 @@ The list page SHALL show every group, newest first, each with its name when it h
 - **GIVEN** the list page is open
 - **WHEN** the user parks another window
 - **THEN** the new group appears without reloading the page
+
+#### Scenario: Site icon
+- **GIVEN** a parked tab whose site Chrome has an icon for
+- **WHEN** the list page is shown
+- **THEN** the tab's row shows that icon before its title
+
+#### Scenario: No cached icon
+- **GIVEN** an imported tab whose site Chrome has never shown
+- **WHEN** the list page is shown
+- **THEN** the tab's row shows Chrome's fallback icon before its title
+
+#### Scenario: No network request
+- **WHEN** the list page shows its icons
+- **THEN** it requests nothing outside parkd's own origin
 
 ### Requirement: Restore removes from the list
 Restoring a tab, a group, or all groups SHALL open those tabs in the current window and remove them from the list. A group SHALL also restore into one new window on request, with its tabs in saved order. Tabs of a kept group SHALL open and stay in the list, in the same group and order. A tab that fails to open SHALL stay in the list.
