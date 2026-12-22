@@ -169,6 +169,101 @@ describe("restore", () => {
   });
 });
 
+describe("restore a Chrome tab group", () => {
+  const work = (): Group => ({ ...group("g", 1, ["a", "b"]), name: "Work", color: "blue" });
+  // Each Chrome tab group, with the URLs of its tabs in tab strip order.
+  const chromeGroups = () =>
+    [...fake.tabGroups.values()].map(({ title, color, collapsed, windowId, id }) => ({
+      title,
+      color,
+      collapsed,
+      windowId,
+      urls: fake.tabs.filter((t) => t.groupId === id).map((t) => t.url),
+    }));
+
+  beforeEach(() => {
+    fake.permissions.granted.add("tabGroups");
+  });
+
+  it("opens a coloured group as an expanded tab group with its title and colour", async () => {
+    await seed(work());
+
+    await runAction({ type: "restoreGroup", groupId: "g" }, 7);
+
+    expect(chromeGroups()).toEqual([
+      { title: "Work", color: "blue", collapsed: false, windowId: 7, urls: ["https://a.test/", "https://b.test/"] },
+    ]);
+    expect(await parked()).toEqual([]);
+  });
+
+  it("groups the tabs in the new window", async () => {
+    await seed(work());
+
+    await runAction({ type: "restoreGroup", groupId: "g", newWindow: true }, 1);
+
+    expect(chromeGroups()).toEqual([
+      {
+        title: "Work",
+        color: "blue",
+        collapsed: false,
+        windowId: fake.windows[0],
+        urls: ["https://a.test/", "https://b.test/"],
+      },
+    ]);
+  });
+
+  it("groups each coloured group of restore all, and only those", async () => {
+    await seed(work(), group("loose", 2, ["c"]), { ...group("r", 3, ["d"]), color: "red" });
+
+    await runAction({ type: "restoreAll" }, 1);
+
+    expect(chromeGroups()).toEqual([
+      { title: "", color: "red", collapsed: false, windowId: 1, urls: ["https://d.test/"] },
+      { title: "Work", color: "blue", collapsed: false, windowId: 1, urls: ["https://a.test/", "https://b.test/"] },
+    ]);
+    expect(fake.tabs.find((t) => t.url === "https://c.test/")?.groupId).toBe(-1);
+  });
+
+  it("groups only the tabs that opened", async () => {
+    await seed(work());
+    fake.failOpening("https://a.test/");
+
+    await runAction({ type: "restoreGroup", groupId: "g" }, 1);
+
+    expect(chromeGroups().map((g) => g.urls)).toEqual([["https://b.test/"]]);
+    expect(await parked()).toEqual(["g:a"]);
+  });
+
+  it("opens one tab of a coloured group outside any tab group", async () => {
+    await seed(work());
+
+    await runAction({ type: "restoreTab", groupId: "g", tabId: "a" }, 1);
+
+    expect(chromeGroups()).toEqual([]);
+  });
+
+  it("opens the tabs ungrouped without the permission, and the group leaves the list", async () => {
+    fake.permissions.granted.clear();
+    await seed(work());
+
+    await runAction({ type: "restoreGroup", groupId: "g" }, 1);
+
+    expect(chromeGroups()).toEqual([]);
+    expect(openUrls()).toEqual(["https://a.test/", "https://b.test/"]);
+    expect(await parked()).toEqual([]);
+  });
+
+  it("regroups a kept group on every restore", async () => {
+    await seed({ ...work(), keep: true });
+
+    await runAction({ type: "restoreGroup", groupId: "g" }, 1);
+    await runAction({ type: "restoreGroup", groupId: "g" }, 1);
+
+    expect(chromeGroups().map((g) => g.title)).toEqual(["Work", "Work"]);
+    expect(await parked()).toEqual(["g:a,b"]);
+  });
+});
+
 describe("delete", () => {
   it("deletes one tab without opening it", async () => {
     await seed(group("g", 1, ["a", "b"]));
@@ -439,6 +534,15 @@ describe("undo", () => {
     await undo(token);
 
     expect((await readState()).groups).toEqual([{ ...group("g", 5, ["a"]), keep: true }]);
+  });
+
+  it("brings back a coloured group deleted with its last tab, still coloured", async () => {
+    await seed({ ...group("g", 5, ["a"]), color: "blue" });
+    const token = await del({ type: "deleteTab", groupId: "g", tabId: "a" });
+
+    await undo(token);
+
+    expect((await readState()).groups).toEqual([{ ...group("g", 5, ["a"]), color: "blue" }]);
   });
 
   it("keeps changes made since the delete", async () => {

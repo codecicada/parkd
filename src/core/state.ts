@@ -1,5 +1,6 @@
 import {
   emptyState,
+  TAB_GROUP_COLORS,
   type Deleted,
   type Group,
   type ParkdState,
@@ -8,6 +9,8 @@ import {
 } from "./types";
 
 const isString = (value: unknown): value is string => typeof value === "string";
+const isColor = (value: unknown): value is Group["color"] =>
+  (TAB_GROUP_COLORS as readonly unknown[]).includes(value);
 
 function isTab(value: unknown): value is ParkedTab {
   const tab = value as ParkedTab;
@@ -26,15 +29,16 @@ function isGroup(value: unknown): value is Group {
 }
 
 /**
- * A group's optional fields are kept only when valid: `name` as a string, `keep` as `true`.
- * The group stays either way.
+ * A group's optional fields are kept only when valid: `name` as a string, `keep` as `true`,
+ * `color` as one of Chrome's tab group colours. The group stays either way.
  */
 function withValidFields(group: Group): Group {
-  const { name, keep, ...rest } = group;
+  const { name, keep, color, ...rest } = group;
   return {
     ...rest,
     ...(isString(name) ? { name } : {}),
     ...(keep === true ? { keep } : {}),
+    ...(isColor(color) ? { color } : {}),
   };
 }
 
@@ -56,6 +60,7 @@ function isDeleted(value: unknown): value is Deleted {
     typeof deleted.group.createdAt === "number" &&
     (deleted.group.name === undefined || isString(deleted.group.name)) &&
     (deleted.group.keep === undefined || deleted.group.keep === true) &&
+    (deleted.group.color === undefined || isColor(deleted.group.color)) &&
     Number.isInteger(deleted.index) &&
     isTab(deleted.tab)
   );

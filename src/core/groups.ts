@@ -139,18 +139,19 @@ const listsTab = (state: ParkdState, tabId: string) =>
  */
 export function reinsertTab(
   state: ParkdState,
-  group: Pick<Group, "id" | "createdAt" | "name" | "keep">,
+  group: Pick<Group, "id" | "createdAt" | "name" | "keep" | "color">,
   index: number,
   tab: ParkedTab,
 ): ParkdState {
   if (listsTab(state, tab.id)) return state;
   if (!findGroup(state, group.id)) {
-    const { id, createdAt, name, keep } = group;
+    const { id, createdAt, name, keep, color } = group;
     return addGroup(state, {
       id,
       createdAt,
       ...(name === undefined ? {} : { name }),
       ...(keep ? { keep } : {}),
+      ...(color ? { color } : {}),
       tabs: [tab],
     });
   }

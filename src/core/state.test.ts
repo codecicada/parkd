@@ -36,6 +36,15 @@ describe("loadState", () => {
     expect(groups).toEqual([kept, { id: "o", createdAt: 2, tabs }, { id: "f", createdAt: 3, tabs }]);
     expect("keep" in groups[2]!).toBe(false);
   });
+
+  it("keeps a Chrome tab group colour and drops any other colour without dropping the group", () => {
+    const tabs = [{ id: "t", url: "https://a.test/", title: "A" }];
+    const blue = { id: "b", createdAt: 1, color: "blue", tabs };
+    const teal = { id: "t", createdAt: 2, color: "teal", tabs };
+    const number = { id: "n", createdAt: 3, color: 3, tabs };
+    const { groups } = loadState({ version: 1, groups: [blue, teal, number] });
+    expect(groups).toEqual([blue, { id: "t", createdAt: 2, tabs }, { id: "n", createdAt: 3, tabs }]);
+  });
 });
 
 describe("loadUndo", () => {
@@ -58,6 +67,13 @@ describe("loadUndo", () => {
       record({ id: "g", createdAt: 1, keep: true }),
     );
     expect(loadUndo(record({ id: "g", createdAt: 1, keep: "yes" }))).toBeUndefined();
+  });
+
+  it("keeps a tab record whose group has a colour, and rejects any other colour", () => {
+    expect(loadUndo(record({ id: "g", createdAt: 1, color: "red" }))).toEqual(
+      record({ id: "g", createdAt: 1, color: "red" }),
+    );
+    expect(loadUndo(record({ id: "g", createdAt: 1, color: "teal" }))).toBeUndefined();
   });
 
   it("rejects a tab record whose group name is not a string", () => {

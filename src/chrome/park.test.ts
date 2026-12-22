@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { EXTENSION_ORIGIN, installFakeChrome, type FakeChrome } from "../../test/fake-chrome";
+import { SETTINGS_KEY } from "../core/settings";
 import { readState } from "./store";
 import { parkWindow } from "./park";
 
@@ -133,5 +134,93 @@ describe("parkWindow with a selection", () => {
 
     expect((await readState()).groups).toEqual([]);
     expect(urls()).toEqual(["https://p1.test/", "https://p2.test/", "https://a.test/", LIST]);
+  });
+});
+
+describe("parkWindow keeping Chrome tab groups", () => {
+  // A window with a blue "Work" group, a loose tab, then an unnamed red group.
+  const window = () => {
+    const work = fake.addTabGroup({ title: "Work", color: "blue" });
+    const red = fake.addTabGroup({ title: "", color: "red" });
+    fake.addTab({ url: "https://a.test/", title: "A", groupId: work.id });
+    fake.addTab({ url: "https://d.test/", title: "D" });
+    fake.addTab({ url: "https://c.test/", title: "C", groupId: red.id });
+    fake.addTab({ url: "https://b.test/", title: "B", groupId: work.id });
+  };
+  const keepTabGroups = (on: boolean) => {
+    fake.storage[SETTINGS_KEY] = { showBadge: true, keepTabGroups: on };
+  };
+  const saved = async () =>
+    (await readState()).groups.map(({ name, color, tabs, createdAt }) => ({
+      name,
+      color,
+      titles: tabs.map((t) => t.title),
+      createdAt,
+    }));
+
+  it("parks each tab group as its own group, then the loose tabs, and closes them all", async () => {
+    window();
+    keepTabGroups(true);
+    fake.permissions.granted.add("tabGroups");
+
+    await parkWindow(1, 5000);
+
+    expect(await saved()).toEqual([
+      { name: "Work", color: "blue", titles: ["A", "B"], createdAt: 5000 },
+      { name: undefined, color: "red", titles: ["C"], createdAt: 5000 },
+      { name: undefined, color: undefined, titles: ["D"], createdAt: 5000 },
+    ]);
+    expect(urls()).toEqual([LIST]);
+  });
+
+  it("parks one group when the option is off", async () => {
+    window();
+    fake.permissions.granted.add("tabGroups");
+
+    await parkWindow(1, 5000);
+
+    expect(await saved()).toEqual([
+      { name: undefined, color: undefined, titles: ["A", "D", "C", "B"], createdAt: 5000 },
+    ]);
+  });
+
+  it("parks one group when the permission is missing", async () => {
+    window();
+    keepTabGroups(true);
+
+    await parkWindow(1, 5000);
+
+    expect(await saved()).toEqual([
+      { name: undefined, color: undefined, titles: ["A", "D", "C", "B"], createdAt: 5000 },
+    ]);
+  });
+
+  it("parks the tabs of a tab group Chrome cannot read as loose tabs", async () => {
+    keepTabGroups(true);
+    fake.permissions.granted.add("tabGroups");
+    fake.addTab({ url: "https://a.test/", title: "A", groupId: 999 });
+
+    await parkWindow(1, 5000);
+
+    expect(await saved()).toEqual([
+      { name: undefined, color: undefined, titles: ["A"], createdAt: 5000 },
+    ]);
+  });
+
+  it("splits only the selected tabs", async () => {
+    keepTabGroups(true);
+    fake.permissions.granted.add("tabGroups");
+    const work = fake.addTabGroup({ title: "Work", color: "blue" });
+    fake.addTab({ url: "https://a.test/", title: "A", groupId: work.id, highlighted: true, active: true });
+    fake.addTab({ url: "https://b.test/", title: "B", groupId: work.id });
+    fake.addTab({ url: "https://c.test/", title: "C", highlighted: true });
+
+    await parkWindow(1, 5000);
+
+    expect(await saved()).toEqual([
+      { name: "Work", color: "blue", titles: ["A"], createdAt: 5000 },
+      { name: undefined, color: undefined, titles: ["C"], createdAt: 5000 },
+    ]);
+    expect(urls()).toEqual(["https://b.test/", LIST]);
   });
 });

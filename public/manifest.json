@@ -5,6 +5,7 @@
   "description": "Park your tabs. Come back later.",
   "minimum_chrome_version": "116",
   "permissions": ["tabs", "storage"],
+  "optional_permissions": ["tabGroups"],
   "background": {
     "service_worker": "background.js",
     "type": "module"
