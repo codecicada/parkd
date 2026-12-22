@@ -29,3 +29,21 @@
   - tdd: no — needs a real browser
   - Accept: each step matches its scenario
   - verified: the user ran each step in Chrome on 2026-12-22 and reported it passed
+
+## 4. Options page
+
+- [ ] 4.1 Add `loadSettings(raw)` and `SETTINGS_KEY = "parkd-settings"` to a new `src/core/settings.ts`, with tests in `src/core/settings.test.ts`; verify with `npx vitest run src/core/settings.test.ts`
+  - tdd: yes — the module does not exist yet
+  - Accept: `undefined`, `null`, `{}` and `{ showBadge: "no" }` give `{ showBadge: true }`; `{ showBadge: false }` gives `{ showBadge: false }` ("On by default")
+- [ ] 4.2 Make `watchBadge` in `src/chrome/badge.ts` read the settings with the list, clear the text when `showBadge` is false, and update on `storage.onChanged` for `parkd-settings` as well as `parkd`, with tests in `src/chrome/badge.test.ts`; verify with `npx vitest run src/chrome/badge.test.ts`
+  - tdd: yes — `watchBadge` ignores settings today
+  - Accept: with `showBadge: false` stored the badge is empty and stays empty after a park and after `onStartup`; writing `showBadge: true` brings back the count; with no settings stored the count shows ("Turn the count off", "Turn the count back on", "On by default")
+- [ ] 4.3 Add `options.html` and `src/options/options.ts` with one checkbox, "Show the number of parked tabs on the toolbar icon", that reads `parkd-settings` and writes it on change; add the page to `vite.config.ts` and `options_ui` with `open_in_tab: false` to `public/manifest.json`; verify with `npm run typecheck`, `npm run package`, and that `dist/manifest.json` names `options.html`
+  - tdd: no — page wiring with no test harness; its behavior is checked in Chrome in 4.5
+  - Accept: the page reuses `src/list/list.css`; the manifest adds no permission
+- [ ] 4.4 Say in `README.md` and `store/listing.md` that the count can be turned off in the options, and that `storage` also keeps this setting; verify by reading each against the spec
+  - tdd: no — documentation
+  - Accept: each names the option once, and the storage permission line mentions the setting
+- [ ] 4.5 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-badge-count --strict`, then reload `dist/` unpacked in Chrome: open Options from the toolbar icon's menu, untick the box, park a window, restart Chrome, tick it again; verify every command exits 0 and each step matches its scenario
+  - tdd: no — integration check and real browser
+  - Accept: all four commands pass; the badge stays empty while the box is unticked and shows the count once it is ticked

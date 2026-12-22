@@ -2,7 +2,7 @@
 
 Motivation: see proposal.md. Behavior: see specs/tab-parking/spec.md. Builds on the `add-tab-parking` design. Each decision below is a short ADR.
 
-Seam: `src/background.ts`, the service worker that already registers parkd's listeners, and `chrome.storage.onChanged` for the `parkd` key, which every write to the list goes through.
+Seam: `src/background.ts`, the service worker that already registers parkd's listeners, and `chrome.storage.onChanged`, which every write to the list and to the settings goes through.
 
 ## 1. A pure `badgeText` in `src/core/badge.ts`
 
@@ -18,7 +18,7 @@ Seam: `src/background.ts`, the service worker that already registers parkd's lis
 
 **Context.** The list changes from park, restore, delete, undo, move and import. All of them end in `chrome.storage.local.set` on the `parkd` key.
 
-**Decision.** A new module, needed by "After a park", "After a restore" and "Browser restart": `watchBadge()` sets the badge from `readState()` once, then again on every `storage.onChanged` for `parkd` in `local`, using the new value through `loadState`, and on `runtime.onStartup` and `runtime.onInstalled`. Each update sets the text, the background `#266354` and the text colour `#ffffff`. `src/background.ts` calls `watchBadge()` at top level, so the listeners are registered every time the worker starts.
+**Decision.** A new module, needed by "After a park", "After a restore", "Browser restart" and the options scenarios: `watchBadge()` reads the list and the settings from storage and sets the badge once, then again on every `storage.onChanged` in `local` that touches the `parkd` key or the `parkd-settings` key, and on `runtime.onStartup` and `runtime.onInstalled`. Each update sets the text, empty when the count is off, the background `#266354` and the text colour `#ffffff`. `src/background.ts` calls `watchBadge()` at top level, so the listeners are registered every time the worker starts.
 
 **Consequences.**
 - One listener covers every action, present and future, that writes the list.
@@ -28,12 +28,26 @@ Seam: `src/background.ts`, the service worker that already registers parkd's lis
 
 **Alternatives.** Updating the badge after each action in `runAction`: every new writer would have to remember it, and a write from another extension page would be missed.
 
-## 3. No setting
+## 3. One setting on an options page
 
-**Context.** Some people dislike badges. A setting needs a reason tied to save, restore or import/export.
+**Context.** A count someone cannot turn off is noise for those who park on purpose. A setting needs its own place, and the list page header already holds the filter, Import / export and Restore all.
 
-**Decision.** Ship the badge with no way to hide it.
+**Decision.** A new page, needed by "Turn the count off" and "Turn the count back on": `options.html`, declared with `options_ui` and `open_in_tab: false`, holds one checkbox, "Show the number of parked tabs on the toolbar icon". Chrome then offers it as **Options** in the toolbar icon's menu and on the extension's details page. `vite.config.ts` builds it like the list and transfer pages, and it reuses `src/list/list.css`.
 
-**Consequences.** If people ask, a setting is a later change with its own case.
+**Consequences.**
+- No permission: `options_ui` needs none.
+- Later settings have a place, but each still needs its own case.
 
-**Alternatives.** An options page with one toggle: a new screen for a preference nobody has asked for yet.
+**Alternatives.** A checkbox in the list page header: no new page, but a crowded header for something set once. A separate change after this one: the badge would ship with no way to hide it.
+
+## 4. Settings are their own key, written by the options page
+
+**Context.** `loadState` empties the list on any other version, so a field added to the stored list would need care. The options page is shown inside `chrome://extensions` with no tab, and the worker accepts messages only from tabs.
+
+**Decision.** A new key, needed by "On by default" and "Turn the count off": `parkd-settings` in `chrome.storage.local`, holding `{ showBadge: boolean }`. A pure `loadSettings(raw)` in `src/core/settings.ts` returns `{ showBadge: true }` for anything missing or malformed. The options page reads it, and writes it directly when the checkbox changes; the worker stays the only writer of the list.
+
+**Consequences.**
+- The stored list stays `version: 1` and is untouched.
+- Export and import carry no settings.
+
+**Alternatives.** A field on the stored list: tied to its version and its validation. A message to the worker: rejected for a page with no tab, and a new action for one boolean.

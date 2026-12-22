@@ -1,23 +1,24 @@
 # Proposal
 
-- The toolbar icon shows how many tabs are parked.
-- The badge is parkd green and empty when nothing is parked.
-- No setting and no new permission.
+- The toolbar icon shows how many tabs are parked, in parkd green.
+- An options page turns the count off; it is on by default.
+- No new permission.
 
 ## Why
 
-Parked tabs are out of sight, so they are easy to forget.
+Parked tabs are out of sight, so they are easy to forget. For people who park on purpose, a count they cannot turn off is noise.
 
 ## What Changes
 
-- A count on the badge: `12`, or `999+` above 999.
-- It follows every list change, and is set again when the browser starts or the extension installs.
+- A badge reading `12`, or `999+` above 999; empty when nothing is parked.
+- It follows list changes, browser start-up and install.
+- An options page with one checkbox, stored locally.
 
 ## Non-goals
 
-- A setting to hide the badge.
-- Counts per window or per group.
-- The count in the icon's tooltip.
+- Other settings.
+- Counts per window or group.
+- The count in the tooltip.
 
 ## Capabilities
 
@@ -29,4 +30,4 @@ Parked tabs are out of sight, so they are easy to forget.
 
 ## Impact
 
-Background worker and a pure count function. `chrome.action` badge calls need no permission.
+Background worker, a count function and `options.html`. Badge calls and `options_ui` need no permission.
