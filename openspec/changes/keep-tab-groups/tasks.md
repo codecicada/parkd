@@ -10,9 +10,10 @@
   - tdd: yes — the module does not exist yet
   - red: Error: Cannot find module './tab-groups' imported from src/core/tab-groups.test.ts
   - Accept: tabs in groups 7 ("Work", blue) and 9 ("", red) and loose tabs give, in window order of first appearance, a block named "Work" coloured blue, an unnamed red block, then the loose tabs; a group id missing from `info` counts as loose; a title is cleaned with `cleanName`, so "  Deep   work " names "Deep work" and a blank one names nothing; no loose tabs gives no loose block ("Park tab groups")
-- [ ] 1.3 Add `keepTabGroups` to `Settings` in `src/core/settings.ts`, `false` unless a stored `true`, with tests in `src/core/settings.test.ts`; verify with `npx vitest run src/core/settings.test.ts`
+- [x] 1.3 Add `keepTabGroups` to `Settings` in `src/core/settings.ts`, `false` unless a stored `true`, and `updateSettings(stored, change)` that changes one choice and keeps the rest, used by the badge box in `src/options/options.ts`, with tests in `src/core/settings.test.ts`; verify with `npx vitest run src/core/settings.test.ts`
   - tdd: yes — `loadSettings` has no such field today
-  - Accept: missing, `null` or `"yes"` give `false`; `true` gives `true`; `showBadge` reads as before ("Off by default")
+  - red: AssertionError: expected { showBadge: true } to deeply equal { showBadge: true, …(1) }
+  - Accept: missing, `null` or `"yes"` give `false`; `true` gives `true`; `showBadge` reads as before; `updateSettings({ showBadge: false }, { keepTabGroups: true })` keeps `showBadge: false` ("Off by default")
 
 ## 2. Park and restore
 
@@ -25,7 +26,7 @@
 
 ## 3. Options page
 
-- [ ] 3.1 Add `optional_permissions: ["tabGroups"]` to `public/manifest.json`; in `options.html` and `src/options/options.ts` add a "Keep Chrome tab groups when parking" checkbox that requests the permission from its `change` handler, saves `true` only if granted and unticks otherwise, and on untick saves `false` and removes the permission; make both checkboxes write by changing one field of the stored settings; verify with `npm run typecheck`, `npm run package`, and that `dist/manifest.json` names `tabGroups` only under `optional_permissions`
+- [ ] 3.1 Add `optional_permissions: ["tabGroups"]` to `public/manifest.json`; in `options.html` and `src/options/options.ts` add a "Keep Chrome tab groups when parking" checkbox that requests the permission from its `change` handler, saves `true` only if granted and unticks otherwise, and on untick saves `false` and removes the permission; save through `updateSettings`; verify with `npm run typecheck`, `npm run package`, and that `dist/manifest.json` names `tabGroups` only under `optional_permissions`
   - tdd: no — page wiring with no test harness; checked in Chrome in 4.2
   - Accept: `permissions` stays `["tabs", "storage"]`; ticking one box does not change the other ("Turn the option on", "Refuse the permission")
 - [ ] 3.2 Describe the option and the optional `tabGroups` permission in `README.md`, `store/listing.md` and `PRIVACY.md`, including their permission tables; verify by reading each against the spec
