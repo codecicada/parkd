@@ -38,7 +38,7 @@
 
 ## 4. Integration
 
-- [ ] 4.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-group-lock --strict`; verify every command exits 0
+- [x] 4.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-group-lock --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
 - [ ] 4.2 Reload `dist/` unpacked in Chrome: turn Keep on and off, restore a kept group, restore one of its tabs, restore all with one kept and one unkept group, delete a kept group's last tab and undo; verify by eye against the spec scenarios
