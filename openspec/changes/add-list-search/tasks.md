@@ -9,8 +9,9 @@
 
 ## 2. List page
 
-- [ ] 2.1 Give `render` in `src/list/render.ts` a `query` argument and draw from `filterGroups`: shown tabs only, "2 of 5 tabs" for a partly shown group, "3 of 40 tabs match" in the summary, Restore all hidden and "No tabs match." when nothing shows, with tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
+- [x] 2.1 Give `render` in `src/list/render.ts` a `query` argument and draw from `filterGroups`: shown tabs only, "2 of 5 tabs" for a partly shown group, "3 of 40 tabs match" in the summary, Restore all hidden and "No tabs match." when nothing shows, with tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
   - tdd: yes — `render` draws every tab today
+  - red: `npx vitest run src/list/render.test.ts` → `AssertionError: expected [ 'alpha', 'beta', 'bravo', …(3) ] to deeply equal [ 'beta', 'bravo' ]` (3 failed: every tab drawn, Restore all shown)
   - Accept: a filtered render shows only matching rows with the counts above; Restore all is hidden while the query holds text; a group's Restore still dispatches `restoreGroup` for the whole group; an empty list still says "Nothing is parked." ("Match by title", "Hide groups without a match", "Nothing matches", "Group actions while filtered", "Restore all while filtered")
 - [ ] 2.2 While the query holds text, draw tabs with `draggable="false"`, skip the Alt+Up/Down handler and ignore drops in `src/list/render.ts`, with tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
   - tdd: yes — moves work whatever the list shows today
