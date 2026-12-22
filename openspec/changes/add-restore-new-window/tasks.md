@@ -23,7 +23,7 @@
 
 ## 3. Integration
 
-- [ ] 3.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-restore-new-window --strict`; verify every command exits 0
+- [x] 3.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-restore-new-window --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
 - [ ] 3.2 Reload `dist/` unpacked in Chrome: restore a group in a new window, restore a kept group in a new window, and check the list window keeps its tabs; verify by eye against the spec scenarios
