@@ -25,6 +25,7 @@
 - [x] 3.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-badge-count --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
-- [ ] 3.2 Reload `dist/` unpacked in Chrome: check the badge with tabs parked, park a window, restore a group, empty the list, and restart Chrome with tabs parked; verify by eye against the spec scenarios
+- [x] 3.2 Reload `dist/` unpacked in Chrome: check the badge with tabs parked, park a window, restore a group, empty the list, and restart Chrome with tabs parked; verify by eye against the spec scenarios
   - tdd: no — needs a real browser
   - Accept: each step matches its scenario
+  - verified: the user ran each step in Chrome on 2026-12-22 and reported it passed
