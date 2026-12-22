@@ -53,9 +53,10 @@
 - [x] 5.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-delete-undo --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
-- [ ] 5.2 Load `dist/` unpacked in Chrome, then delete a tab, a group and a group's last tab, and press Undo for each; also let one bar time out; verify by eye against the spec scenarios
+- [x] 5.2 Load `dist/` unpacked in Chrome, then delete a tab, a group and a group's last tab, and press Undo for each; also let one bar time out; verify by eye against the spec scenarios
   - tdd: no — manual check; toolbar parking cannot be driven headless
   - Accept: each undo puts back exactly what was deleted; a timed-out bar is gone and its delete stays deleted
+  - verified: by the maintainer in Chrome on 2026-12-21, unpacked from `dist/`; all checks passed
 
 ## Workflow follow-up
 
