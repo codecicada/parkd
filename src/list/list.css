@@ -59,6 +59,22 @@ body {
   flex: 1;
 }
 
+.filter {
+  width: 220px;
+  font: inherit;
+  font-size: 14px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+}
+
+.filter:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
 main {
   max-width: 960px;
   margin: 0 auto;
