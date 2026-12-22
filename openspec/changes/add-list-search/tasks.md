@@ -29,6 +29,7 @@
 - [x] 3.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-list-search --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
-- [ ] 3.2 Reload `dist/` unpacked in Chrome: filter by title, by URL and by group name; type text nothing matches; restore a partly shown group; try to drag and Alt+Down while filtered; press `/` then Escape; park another window while filtered; reload the page; verify by eye against the spec scenarios
+- [x] 3.2 Reload `dist/` unpacked in Chrome: filter by title, by URL and by group name; type text nothing matches; restore a partly shown group; try to drag and Alt+Down while filtered; press `/` then Escape; park another window while filtered; reload the page; verify by eye against the spec scenarios
   - tdd: no — needs a real browser
   - Accept: each step matches its scenario
+  - verified: the user ran each step in Chrome on 2026-12-22 and reported it passed
