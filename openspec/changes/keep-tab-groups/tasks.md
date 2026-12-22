@@ -39,9 +39,10 @@
 
 ## 4. Integration
 
-- [ ] 4.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate keep-tab-groups --strict`; verify every command exits 0
+- [x] 4.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate keep-tab-groups --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
+  - verified: typecheck 0, 247 tests passed, package 0, validate passed; `dist/manifest.json` keeps `permissions` `["tabs","storage"]` with `optional_permissions` `["tabGroups"]`, and the module worker `dist/background.js` imports the `tab-groups` chunk
 - [ ] 4.2 Reload `dist/` unpacked in Chrome: park a window with tab groups while the option is off; tick it and decline, then tick it and accept; park a window with two tab groups and a loose tab; restore each group, one in a new window; restore one tab of a coloured group; remove the permission in `chrome://extensions` and restore a coloured group; delete a coloured group's last tab and undo; verify by eye against the spec scenarios
   - tdd: no — needs a real browser
   - Accept: each step matches its scenario
