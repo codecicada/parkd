@@ -28,6 +28,7 @@
   - tdd: no — integration check
   - Accept: all four pass on the final tree
   - verified: typecheck 0, 249 tests passed, package 0, validate passed; `dist/manifest.json` has `permissions` `["tabs","storage","favicon"]` and the list page bundle builds the `_favicon` address
-- [ ] 3.2 In Chrome, update the installed parkd by reloading `dist/` unpacked over it, then open the list page with DevTools' Network panel open: check the icons of parked tabs, import a URL of a site never visited and check its row, and check the Network panel and the extension's state; verify by eye against the spec scenarios
+- [x] 3.2 In Chrome, update the installed parkd by reloading `dist/` unpacked over it, then open the list page with DevTools' Network panel open: check the icons of parked tabs, import a URL of a site never visited and check its row, and check the Network panel and the extension's state; verify by eye against the spec scenarios
   - tdd: no — needs a real browser
   - Accept: parked tabs show their site icons; the never-visited tab shows Chrome's fallback icon; the Network panel lists no request outside parkd's own origin; parkd stays enabled with no new permission prompt
+  - verified: on 2026-12-22 the user reloaded `dist/` over the installed parkd and reported it passed; screenshots show 11 parked tabs with their site icons, the imported `https://never-visited-example.test/` with Chrome's globe icon, and the Network panel (All) listing 18 requests, every one under the extension's own origin: `list.html`, its scripts and stylesheet, 13 `_favicon/?pageUrl=…` images and `48.png`
