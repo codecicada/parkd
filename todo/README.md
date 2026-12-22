@@ -16,7 +16,7 @@ files the one before it just changed.
 | 7 | add-list-search — done, archived as `2026-12-22-add-list-search` | Organize | none |
 | 8 | add-badge-count — done, archived as `2026-12-22-add-badge-count` | Organize | none |
 | 9 | keep-tab-groups — done, archived as `2026-12-22-keep-tab-groups` | Fidelity | `tabGroups` |
-| 10 | [add-favicons](add-favicons.md) | Fidelity | `favicon` |
+| 10 | add-favicons — done, archived as `2026-12-22-add-favicons` | Fidelity | `favicon` |
 | 11 | [add-tab-context-menu](add-tab-context-menu.md) | Maybe | `contextMenus` |
 
 ## Rules every plan keeps

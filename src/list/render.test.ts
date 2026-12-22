@@ -25,6 +25,9 @@ const showFiltered = (query: string, ...groups: Group[]) => {
 };
 
 beforeEach(() => {
+  vi.stubGlobal("chrome", {
+    runtime: { getURL: (path: string) => `chrome-extension://parkd-test${path}` },
+  });
   container = document.createElement("main");
   summary = document.createElement("p");
   restoreAll = document.createElement("button");
@@ -102,7 +105,27 @@ describe("render", () => {
 
     const link = container.querySelector(".tab-link")!;
     expect(link.textContent).toBe("<b>bold</b><img src=x onerror=alert(1)>");
-    expect(container.querySelector("b, img")).toBeNull();
+    expect(link.querySelector("b, img")).toBeNull();
+    expect(container.querySelectorAll("img")).toHaveLength(1);
+  });
+
+  it("shows each tab's icon from Chrome's cache before its title, as decoration", () => {
+    show(group("g", 1, ["a", "b"]));
+
+    const rows = [...container.querySelectorAll<HTMLElement>(".tab")];
+    const icons = rows.map((row) => row.firstElementChild as HTMLImageElement);
+    expect(icons.map((icon) => icon.className)).toEqual(["favicon", "favicon"]);
+    expect(icons.map((icon) => icon.getAttribute("src"))).toEqual([
+      "chrome-extension://parkd-test/_favicon/?pageUrl=https%3A%2F%2Fa.test%2F&size=16",
+      "chrome-extension://parkd-test/_favicon/?pageUrl=https%3A%2F%2Fb.test%2F&size=16",
+    ]);
+    const [icon] = icons;
+    expect(icon?.getAttribute("alt")).toBe("");
+    expect(icon?.getAttribute("draggable")).toBe("false");
+    expect(icon?.getAttribute("loading")).toBe("lazy");
+    expect([icon?.width, icon?.height]).toEqual([16, 16]);
+    expect(icon?.nextElementSibling?.className).toBe("tab-link");
+    expect(rows[0]?.querySelector(".tab-link")?.textContent).toBe("a");
   });
 
   it("restores a tab on a plain click of its title", () => {
