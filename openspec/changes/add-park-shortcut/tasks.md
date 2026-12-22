@@ -19,9 +19,10 @@
 - [x] 2.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-park-shortcut --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
-- [ ] 2.2 Reload `dist/` unpacked in Chrome, open `chrome://extensions/shortcuts`, then press Alt+Shift+Period in a window, and again with two tabs selected; verify by eye against the spec scenarios
+- [x] 2.2 Reload `dist/` unpacked in Chrome, open `chrome://extensions/shortcuts`, then press Alt+Shift+Period in a window, and again with two tabs selected; verify by eye against the spec scenarios
   - tdd: no — manual check; key presses cannot be driven headless
   - Accept: the settings list Alt+Shift+Period for parkd, or it is set there by hand if Chrome did not assign it on reload; the first press parks the window, the second only the selected tabs
+  - verified: by the maintainer in Chrome on 2026-12-21; Alt+Shift+P was first found held by Chrome's tab-group menu, and after the switch Alt+Shift+Period showed in the shortcut settings and parked the window and a selection
 
 ## Workflow follow-up
 
