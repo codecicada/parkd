@@ -62,6 +62,24 @@ describe("watchBadge", () => {
     expect(fake.badge.text).toBe("2");
   });
 
+  it("stays empty while the count is turned off, and comes back when turned on", async () => {
+    await writeState({ version: 1, groups: [group("g", 4)] });
+    await chrome.storage.local.set({ "parkd-settings": { showBadge: false } });
+    watchBadge();
+    await settle();
+    expect(fake.badge.text).toBe("");
+
+    fake.addTab({ url: "https://a.test/" });
+    await parkWindow(1, 5000);
+    fake.fire.startup();
+    await settle();
+    expect(fake.badge.text).toBe("");
+
+    await chrome.storage.local.set({ "parkd-settings": { showBadge: true } });
+    await settle();
+    expect(fake.badge.text).toBe("5");
+  });
+
   it("ignores changes to other storage keys", async () => {
     await writeState({ version: 1, groups: [group("g", 4)] });
     watchBadge();

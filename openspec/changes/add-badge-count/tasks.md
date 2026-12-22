@@ -36,8 +36,9 @@
   - tdd: yes — the module does not exist yet
   - red: `npx vitest run src/core/settings.test.ts` → `Error: Cannot find module './settings' imported from …/src/core/settings.test.ts`
   - Accept: `undefined`, `null`, `{}` and `{ showBadge: "no" }` give `{ showBadge: true }`; `{ showBadge: false }` gives `{ showBadge: false }` ("On by default")
-- [ ] 4.2 Make `watchBadge` in `src/chrome/badge.ts` read the settings with the list, clear the text when `showBadge` is false, and update on `storage.onChanged` for `parkd-settings` as well as `parkd`, with tests in `src/chrome/badge.test.ts`; verify with `npx vitest run src/chrome/badge.test.ts`
+- [x] 4.2 Make `watchBadge` in `src/chrome/badge.ts` read the settings with the list, clear the text when `showBadge` is false, and update on `storage.onChanged` for `parkd-settings` as well as `parkd`, with tests in `src/chrome/badge.test.ts`; verify with `npx vitest run src/chrome/badge.test.ts`
   - tdd: yes — `watchBadge` ignores settings today
+  - red: `npx vitest run src/chrome/badge.test.ts` → `AssertionError: expected '4' to be '' // Object.is equality` (the count showed while turned off)
   - Accept: with `showBadge: false` stored the badge is empty and stays empty after a park and after `onStartup`; writing `showBadge: true` brings back the count; with no settings stored the count shows ("Turn the count off", "Turn the count back on", "On by default")
 - [ ] 4.3 Add `options.html` and `src/options/options.ts` with one checkbox, "Show the number of parked tabs on the toolbar icon", that reads `parkd-settings` and writes it on change; add the page to `vite.config.ts` and `options_ui` with `open_in_tab: false` to `public/manifest.json`; verify with `npm run typecheck`, `npm run package`, and that `dist/manifest.json` names `options.html`
   - tdd: no — page wiring with no test harness; its behavior is checked in Chrome in 4.5
