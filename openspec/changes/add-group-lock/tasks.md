@@ -28,8 +28,9 @@
 
 ## 3. List page
 
-- [ ] 3.1 Add a Keep button after Rename in `renderGroup` in `src/list/render.ts`, with `aria-pressed` from `group.keep`, class `on` while kept, and a click that dispatches `setKeep` with the opposite value; say in the Restore tooltip that a kept group stays; style it in `src/list/list.css`; tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
+- [x] 3.1 Add a Keep button after Rename in `renderGroup` in `src/list/render.ts`, with `aria-pressed` from `group.keep`, class `on` while kept, and a click that dispatches `setKeep` with the opposite value; say in the Restore tooltip that a kept group stays; style it in `src/list/list.css`; tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
   - tdd: yes — there is no Keep button today
+  - red: `npx vitest run src/list/render.test.ts` → `TypeError: Cannot read properties of undefined (reading 'getAttribute')` (3 failed: no Keep button)
   - Accept: a kept group's Keep button has `aria-pressed="true"` and dispatches `{ type: "setKeep", groupId, keep: false }`; an unkept one has `aria-pressed="false"` and dispatches `keep: true`; header buttons read Rename, Keep, Restore, Delete ("Turn Keep on", "Turn Keep off")
 - [ ] 3.2 Describe Keep in `README.md` and `store/listing.md`; verify by reading each against the spec
   - tdd: no — documentation

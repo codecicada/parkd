@@ -144,10 +144,21 @@ function renderGroup(group: Group, groups: Group[], dispatch: Dispatch): HTMLEle
   const rename = button("Rename", "action subtle rename", "Name this group", () =>
     editName(group, heading, rename, dispatch),
   );
+  const keep = button(
+    "Keep",
+    group.keep ? "action subtle keep on" : "action subtle keep",
+    "Keep this group in the list when it is restored",
+    () => dispatch({ type: "setKeep", groupId: group.id, keep: !group.keep }),
+  );
+  keep.setAttribute("aria-pressed", String(!!group.keep));
+  const restoreTitle = group.keep
+    ? "Open these tabs; the group stays in the list"
+    : "Open these tabs and remove the group";
   head.append(
     heading,
     rename,
-    button("Restore", "action", "Open these tabs and remove the group", () =>
+    keep,
+    button("Restore", "action", restoreTitle, () =>
       dispatch({ type: "restoreGroup", groupId: group.id }),
     ),
     button("Delete", "action subtle", "Remove the group without opening it", () =>

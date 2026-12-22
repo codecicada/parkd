@@ -45,6 +45,32 @@ describe("render", () => {
     expect([...plain!.children].map((n) => n.className)).toEqual(["group-date", "group-count"]);
   });
 
+  it("shows Keep as a toggle that sends the opposite of the group's state", () => {
+    show({ ...group("kept", 2, ["a"]), keep: true }, group("plain", 1, ["b"]));
+
+    const [onButton, offButton] = [...container.querySelectorAll<HTMLButtonElement>("button.keep")];
+    expect(onButton!.getAttribute("aria-pressed")).toBe("true");
+    expect(onButton!.classList.contains("on")).toBe(true);
+    expect(offButton!.getAttribute("aria-pressed")).toBe("false");
+    expect(offButton!.classList.contains("on")).toBe(false);
+
+    onButton!.click();
+    offButton!.click();
+    expect(dispatch.mock.calls.map(([action]) => action)).toEqual([
+      { type: "setKeep", groupId: "kept", keep: false },
+      { type: "setKeep", groupId: "plain", keep: true },
+    ]);
+  });
+
+  it("says in the Restore tooltip that a kept group stays", () => {
+    show({ ...group("kept", 2, ["a"]), keep: true }, group("plain", 1, ["b"]));
+
+    const titles = [...container.querySelectorAll<HTMLButtonElement>(".group-head button")]
+      .filter((b) => b.textContent === "Restore")
+      .map((b) => b.title);
+    expect(titles).toEqual(["Open these tabs; the group stays in the list", "Open these tabs and remove the group"]);
+  });
+
   it("says nothing is parked when the list is empty", () => {
     show();
 
@@ -87,8 +113,8 @@ describe("render", () => {
   it("wires group and tab buttons to their actions", () => {
     show(group("g", 1, ["a"]));
 
-    const [rename, restore, del] = container.querySelectorAll<HTMLButtonElement>(".group-head button");
-    expect(rename!.textContent).toBe("Rename");
+    const [rename, keep, restore, del] = container.querySelectorAll<HTMLButtonElement>(".group-head button");
+    expect([rename, keep].map((b) => b!.textContent)).toEqual(["Rename", "Keep"]);
     restore!.click();
     del!.click();
     container.querySelector<HTMLButtonElement>(".remove")!.click();
