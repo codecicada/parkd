@@ -16,7 +16,7 @@ import { clearUndo, readState, readUndo, serialize, writeState, writeUndo } from
 
 export type Action =
   | { type: "restoreTab"; groupId: string; tabId: string }
-  | { type: "restoreGroup"; groupId: string }
+  | { type: "restoreGroup"; groupId: string; newWindow?: true }
   | { type: "restoreAll" }
   | { type: "deleteTab"; groupId: string; tabId: string }
   | { type: "deleteGroup"; groupId: string }
@@ -61,6 +61,9 @@ export function isAction(value: unknown): value is Action {
   if (action.type === "undo") return typeof action.token === "string";
   if (action.type === "renameGroup") {
     return typeof action.groupId === "string" && typeof action.name === "string";
+  }
+  if (action.type === "restoreGroup") {
+    return action.newWindow === undefined || action.newWindow === true;
   }
   if (action.type === "setKeep") {
     return typeof action.groupId === "string" && typeof action.keep === "boolean";
@@ -202,7 +205,9 @@ async function apply(
     case "restoreGroup": {
       const group = findGroup(state, action.groupId);
       if (!group) return state;
-      const opened = await openTabs(group.tabs, windowId, false);
+      const opened = action.newWindow
+        ? await openInNewWindow(group.tabs)
+        : await openTabs(group.tabs, windowId, false);
       return removeOpened(state, group.id, group.tabs, opened);
     }
     case "restoreAll": {
@@ -238,6 +243,25 @@ async function openTabs(tabs: ParkedTab[], windowId: number, active: boolean): P
     }
   }
   return opened;
+}
+
+/**
+ * Opens tabs in one new window: the window opens with the first tab that opens, and the rest
+ * follow in order. Returns, per tab, whether it opened; if none opens, no window is created.
+ */
+async function openInNewWindow(tabs: ParkedTab[]): Promise<boolean[]> {
+  const opened: boolean[] = [];
+  for (const [i, tab] of tabs.entries()) {
+    try {
+      const window = await chrome.windows.create({ url: tab.url, focused: true });
+      opened.push(true);
+      if (window?.id === undefined) break;
+      return [...opened, ...(await openTabs(tabs.slice(i + 1), window.id, false))];
+    } catch {
+      opened.push(false);
+    }
+  }
+  return [...opened, ...tabs.slice(opened.length).map(() => false)];
 }
 
 /** Takes the tabs that opened off the list. A kept group stays as it is. */
