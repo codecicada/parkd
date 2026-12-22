@@ -2,14 +2,17 @@
 
 ## 1. Core
 
-- [ ] 1.1 Add `keep?: true` to `Group` in `src/core/types.ts` and `setKeep(state, groupId, keep)` to `src/core/groups.ts`, with tests in `src/core/groups.test.ts`; verify with `npx vitest run src/core/groups.test.ts`
+- [x] 1.1 Add `keep?: true` to `Group` in `src/core/types.ts` and `setKeep(state, groupId, keep)` to `src/core/groups.ts`, with tests in `src/core/groups.test.ts`; verify with `npx vitest run src/core/groups.test.ts`
   - tdd: yes — `setKeep` does not exist yet, so the tests fail first
+  - red: `npx vitest run src/core/groups.test.ts` → `TypeError: setKeep is not a function`
   - Accept: `setKeep(…, true)` stores `keep: true`; `setKeep(…, false)` leaves no `keep` key; an unknown group id returns the state itself ("Turn Keep on", "Turn Keep off")
-- [ ] 1.2 Make `loadState` in `src/core/state.ts` keep `keep: true` and drop any other `keep` value without dropping its group, with tests in `src/core/state.test.ts`; verify with `npx vitest run src/core/state.test.ts`
+- [x] 1.2 Make `loadState` in `src/core/state.ts` keep `keep: true` and drop any other `keep` value without dropping its group, with tests in `src/core/state.test.ts`; verify with `npx vitest run src/core/state.test.ts`
   - tdd: yes — `loadState` passes any `keep` value through today
+  - red: `npx vitest run src/core/state.test.ts` → `AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]` (the `keep: "yes"` and `keep: false` groups kept their value)
   - Accept: a stored group with `keep: true` loads kept; one with `keep: "yes"` or `keep: false` loads with no `keep` key; a group with no `keep` loads unchanged
-- [ ] 1.3 Add `keep` to the tab undo record's group in `src/core/types.ts`, pass it through `reinsertTab` in `src/core/groups.ts`, accept a missing or `true` value in `loadUndo` in `src/core/state.ts`, and record it in `deleteWithUndo` in `src/chrome/actions.ts`, with tests in `src/core/groups.test.ts`, `src/core/state.test.ts` and `src/chrome/actions.test.ts`; verify with `npx vitest run src/core src/chrome/actions.test.ts`
+- [x] 1.3 Add `keep` to the tab undo record's group in `src/core/types.ts`, pass it through `reinsertTab` in `src/core/groups.ts`, accept a missing or `true` value in `loadUndo` in `src/core/state.ts`, and record it in `deleteWithUndo` in `src/chrome/actions.ts`, with tests in `src/core/groups.test.ts`, `src/core/state.test.ts` and `src/chrome/actions.test.ts`; verify with `npx vitest run src/core src/chrome/actions.test.ts`
   - tdd: yes — `reinsertTab` rebuilds the group without `keep` today
+  - red: `npx vitest run src/core src/chrome/actions.test.ts` → `AssertionError: expected undefined to be true // Object.is equality` (3 failed: `reinsertTab`, the undo action and `loadUndo`)
   - Accept: deleting the only tab of a kept group and undoing brings it back kept; an undo record with `keep: "yes"` is rejected ("Undo keeps Keep")
 
 ## 2. Restore and the action

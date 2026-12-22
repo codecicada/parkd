@@ -10,6 +10,8 @@ export interface Group {
   createdAt: number;
   /** Set by the user; a group with no name has no key. */
   name?: string;
+  /** Restore opens the tabs and leaves them listed; a group that is not kept has no key. */
+  keep?: true;
   tabs: ParkedTab[];
 }
 
@@ -20,7 +22,7 @@ export interface ParkdState {
 
 /** What one delete removed: a tab with where it sat, or a whole group. */
 export type Deleted =
-  | { kind: "tab"; group: Pick<Group, "id" | "createdAt" | "name">; index: number; tab: ParkedTab }
+  | { kind: "tab"; group: Pick<Group, "id" | "createdAt" | "name" | "keep">; index: number; tab: ParkedTab }
   | { kind: "group"; group: Group };
 
 /** The latest delete, kept so it can be undone until `expiresAt` (epoch ms). */
