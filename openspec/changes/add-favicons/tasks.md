@@ -17,9 +17,10 @@
   - tdd: no — manifest entry; its effect is checked in Chrome in 3.2
   - Accept: the built manifest names `favicon` and no `web_accessible_resources`
   - verified: package exits 0; `dist/manifest.json` has `permissions` `["tabs","storage","favicon"]`, `optional_permissions` `["tabGroups"]` and no `web_accessible_resources`
-- [ ] 2.3 Describe the icons and the `favicon` permission in `README.md`, `store/listing.md` and `PRIVACY.md`, including their permission tables and the store's justification; verify by reading each against the spec
+- [x] 2.3 Describe the icons and the `favicon` permission in `README.md`, `store/listing.md` and `PRIVACY.md`, including their permission tables and the store's justification; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each says the icons come from Chrome's local cache, that parkd stores no icon and makes no request, and why `favicon` is needed
+  - verified: README's Icons bullet and `favicon` row, the store's description bullet, permission count and justification row, and the privacy policy's `favicon` bullet each name Chrome's icon cache, say parkd stores no icon and asks no website for one, and say what `favicon` is for
 
 ## 3. Integration
 

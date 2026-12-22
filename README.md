@@ -24,6 +24,8 @@ Get parkd from the
   you turn it on.
 - **Restore** — reopen one tab, one group, or everything.
 - **New window** — open a group in a new window of its own, apart from the tabs already open.
+- **Icons** — each parked tab shows its site's icon, taken from Chrome's own icon cache; parkd
+  stores no icon and asks no website for one.
 - **Filter** — type in the search field (or press `/`) to show only the tabs whose title, URL or
   group name contains the text; Escape clears it.
 - **Rename** — give a group a name, shown before its date; empty the name to clear it.
@@ -60,6 +62,7 @@ No account, no cloud sync, no analytics, no ads. Your tabs stay in your browser.
 |---|---|
 | `tabs` | Read the URL and title of the tabs you park, and close and reopen them. |
 | `storage` | Keep your parked tabs and your options in the browser's local extension storage, and your latest delete in session storage so it can be undone. |
+| `favicon` | Show each parked tab's site icon from Chrome's own icon cache. Chrome shows no extra warning for it, since `tabs` already covers it. |
 | `tabGroups` (optional) | Asked for only when you turn on keeping tab groups: read a tab group's name and colour when you park, and set them again when you restore. Turning the option off gives it back. |
 
 No host permissions. parkd never reads page content and never makes a network request.

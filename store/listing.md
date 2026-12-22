@@ -24,6 +24,7 @@ From the list you can:
 • Restore one tab, one group, or everything.
 • Open a group in a new window of its own.
 • Filter the list by title, URL or group name to find a tab fast.
+• Spot a tab at a glance by its site icon, read from Chrome's own icon cache.
 • Rename a group so a long list is easy to scan.
 • Keep a group you open often: it stays in the list after you restore it.
 • Drag a tab to a new place or into another group, or move it with Alt+Up / Alt+Down.
@@ -34,7 +35,7 @@ Import / export turns your list into plain text, one "URL | title" per line, wit
 parkd stays small on purpose:
 • No account, no sync, no analytics, no ads.
 • No network requests. Your list lives in your browser's local storage.
-• Two permissions: tabs and storage. Tab groups is asked for only if you turn that option on.
+• Three permissions: tabs, storage, and favicon for the site icons. Tab groups is asked for only if you turn that option on.
 
 parkd is open source under the MIT license: https://github.com/codecicada/parkd
 ```
@@ -73,6 +74,7 @@ parkd saves the open tabs of a window to a local list and restores them later.
 |---|---|
 | `tabs` | Reads the URL and title of each tab in the window the user parks, closes those tabs, and opens them again when the user restores them. |
 | `storage` | Keeps the list of parked tabs, and the user's two options (show the count on the toolbar icon, keep Chrome tab groups), in `chrome.storage.local` on the user's device so it survives a browser restart, and the latest deleted tab or group in `chrome.storage.session` so the user can undo the delete. |
+| `favicon` | Shows the site icon of each parked tab on the list page, read from Chrome's own icon cache through the extension's `_favicon` address. parkd stores no icon and requests none from a website. |
 | `tabGroups` (optional) | Requested only when the user turns on "Keep Chrome tab groups when parking" in the options, and removed when they turn it off. Reads the name and colour of the tab groups in the window the user parks, and sets them on the tabs the user restores. |
 
 **Remote code**
