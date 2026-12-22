@@ -13,6 +13,7 @@ export default defineConfig({
       input: {
         list: resolve(root, "list.html"),
         transfer: resolve(root, "transfer.html"),
+        options: resolve(root, "options.html"),
         background: resolve(root, "src/background.ts"),
       },
       output: {

@@ -16,7 +16,8 @@ When you park a window, parkd saves, for each tab:
 - the date and time you parked it.
 
 These are kept in Chrome's local extension storage (`chrome.storage.local`) on your
-device. parkd does not read the content of any page.
+device. parkd does not read the content of any page. The same storage keeps one option:
+whether the toolbar icon shows how many tabs are parked.
 
 When you delete a tab or a group from the list page, parkd keeps that one deletion in
 Chrome's session storage (`chrome.storage.session`) so you can undo it. Session storage is
@@ -41,8 +42,8 @@ put that text on your clipboard. Where you paste it is up to you.
 ## Permissions
 
 - `tabs`: read the URL and title of the tabs you park, close them, and reopen them.
-- `storage`: keep your parked tabs in local extension storage, and your latest delete in
-  session storage so it can be undone.
+- `storage`: keep your parked tabs and your one option in local extension storage, and your
+  latest delete in session storage so it can be undone.
 
 ## Deleting your data
 

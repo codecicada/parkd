@@ -319,6 +319,17 @@ button {
   max-width: 760px;
 }
 
+/* The options page is shown inside chrome://extensions, so it has no header bar. */
+.options {
+  padding: 16px;
+}
+
+.option {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .format-hint {
   color: var(--muted);
   margin: 0 0 16px;

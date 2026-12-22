@@ -25,7 +25,22 @@ export interface FakeChrome {
   /** Makes `tabs.create` and `windows.create` reject for this URL. */
   failOpening(url: string): void;
   addTab(tab: Partial<FakeTab> & { url: string; windowId?: number }): FakeTab;
+  /** The toolbar badge as `chrome.action` last set it. */
+  badge: { text?: string; color?: string; textColor?: string };
+  /** Fires `runtime.onStartup` or `runtime.onInstalled`, as Chrome does at start-up or install. */
+  fire: { startup(): void; installed(): void };
 }
+
+/** A `chrome.events.Event` stand-in: listeners are called in order, synchronously. */
+function fakeEvent<A extends unknown[]>() {
+  const listeners: ((...args: A) => void)[] = [];
+  return {
+    addListener: (listener: (...args: A) => void) => listeners.push(listener),
+    fire: (...args: A) => listeners.forEach((listener) => listener(...args)),
+  };
+}
+
+type StorageChanges = Record<string, { oldValue?: unknown; newValue?: unknown }>;
 
 export function installFakeChrome(): FakeChrome {
   let nextId = 1;
@@ -37,6 +52,20 @@ export function installFakeChrome(): FakeChrome {
   const tabs: FakeTab[] = [];
   const storage: Record<string, unknown> = {};
   const session: Record<string, unknown> = {};
+  const badge: FakeChrome["badge"] = {};
+  const onChanged = fakeEvent<[StorageChanges, string]>();
+  const onStartup = fakeEvent<[]>();
+  const onInstalled = fakeEvent<[]>();
+
+  // Writes the items into `area` and tells `storage.onChanged` listeners, as Chrome does.
+  const write = (target: Record<string, unknown>, areaName: string, items: Record<string, unknown>) => {
+    const changes: StorageChanges = {};
+    for (const [key, value] of Object.entries(items)) {
+      changes[key] = { oldValue: structuredClone(target[key]), newValue: structuredClone(value) };
+      target[key] = structuredClone(value);
+    }
+    onChanged.fire(changes, areaName);
+  };
 
   const addTab: FakeChrome["addTab"] = (tab) => {
     const created: FakeTab = {
@@ -64,8 +93,21 @@ export function installFakeChrome(): FakeChrome {
   };
 
   const api = {
+    action: {
+      setBadgeText: async ({ text }: { text: string }) => {
+        badge.text = text;
+      },
+      setBadgeBackgroundColor: async ({ color }: { color: string }) => {
+        badge.color = color;
+      },
+      setBadgeTextColor: async ({ color }: { color: string }) => {
+        badge.textColor = color;
+      },
+    },
     runtime: {
       id: "parkd-test",
+      onStartup: { addListener: onStartup.addListener },
+      onInstalled: { addListener: onInstalled.addListener },
       getURL: (path: string) => EXTENSION_ORIGIN + path,
     },
     tabs: {
@@ -101,6 +143,7 @@ export function installFakeChrome(): FakeChrome {
       },
     },
     storage: {
+      onChanged: { addListener: onChanged.addListener },
       local: {
         get: async (key: string) => (key in storage ? { [key]: structuredClone(storage[key]) } : {}),
         set: async (items: Record<string, unknown>) => {
@@ -108,13 +151,13 @@ export function installFakeChrome(): FakeChrome {
             failWrite = false;
             throw new Error("QUOTA_BYTES quota exceeded");
           }
-          for (const [key, value] of Object.entries(items)) storage[key] = structuredClone(value);
+          write(storage, "local", items);
         },
       },
       session: {
         get: async (key: string) => (key in session ? { [key]: structuredClone(session[key]) } : {}),
         set: async (items: Record<string, unknown>) => {
-          for (const [key, value] of Object.entries(items)) session[key] = structuredClone(value);
+          write(session, "session", items);
         },
         remove: async (key: string) => {
           delete session[key];
@@ -132,6 +175,8 @@ export function installFakeChrome(): FakeChrome {
     session,
     windows,
     addTab,
+    badge,
+    fire: { startup: () => onStartup.fire(), installed: () => onInstalled.fire() },
     failNextWrite: () => {
       failWrite = true;
     },
