@@ -8,24 +8,27 @@
   - Verify: `npx vitest run src/list/render.test.ts`.
   - red: `npx vitest run src/list/render.test.ts` → `AssertionError: expected [ 'group-title', …(5) ] to deeply equal [ 'group-title', 'group-actions' ]`
   - verified: 32 of 32 render tests pass.
-- [ ] 1.2 Let the group header wrap. In `src/list/list.css`: `.group-head` gets `flex-wrap: wrap`; `.group-title` and `.group-rename` get `flex: 1 1 15rem`; `.group-actions` is a wrapping flex row with an 8px gap; `.group-date`, `.group-count` and `.action` get `white-space: nowrap`.
+- [x] 1.2 Let the group header wrap. In `src/list/list.css`: `.group-head` gets `flex-wrap: wrap`; `.group-title` and `.group-rename` get `flex: 1 1 15rem`; `.group-actions` is a wrapping flex row with an 8px gap; `.group-date`, `.group-count` and `.action` get `white-space: nowrap`.
   - tdd: no — jsdom does no layout; checked by measurement in 3.1.
   - Acceptance: at 440px no title text overlaps a button and the date and every button sit on one line; at 960px and 1280px the header is 49px high, as before.
   - Verify: the headless Chrome measurement in 3.1.
+  - verified: at 440px no overlap and one line each; head 114px (title line, then the buttons on two lines). At 960px and 1280px the head is 49px and every title and button keeps its position and width.
 
 ## 2. Page header
 
-- [ ] 2.1 Let the page header wrap. In `list.html`, put the filter, Import / export and Restore all in a `div.bar-actions`. In `src/list/list.css`: `.bar` gets `flex-wrap: wrap` and an 8px row gap; `.bar-actions` is a wrapping flex row with the bar's 16px column gap and baseline alignment; `.nav-link` and `#restore-all` get `white-space: nowrap`.
+- [x] 2.1 Let the page header wrap. In `list.html`, put the filter, Import / export and Restore all in a `div.bar-actions`. In `src/list/list.css`: `.bar` gets `flex-wrap: wrap` and an 8px row gap; `.bar-actions` is a wrapping flex row with the bar's 16px column gap and baseline alignment; `.nav-link` and `#restore-all` get `white-space: nowrap`. The summary takes `flex: 1 1 auto` and `.bar-actions` grows and aligns right, so the controls move below the summary instead of squeezing it; the filter takes `flex: 1 1 8rem` up to 220px, so Restore all fits beside it at 440px.
   - tdd: no — markup and layout only; no script reads the bar's structure (`list.ts` finds its controls by id).
   - Acceptance: at 440px the summary, Import / export and Restore all each sit on one line and nothing overlaps; at 960px and 1280px the bar is 59px high, as before.
   - Verify: the headless Chrome measurement in 3.1.
+  - verified: at 440px `parkd` and the summary on line one, the filter, Import / export and Restore all on line two (bar 93px), no overlap, no horizontal scroll (before: 519px of content in 440px). At 960px and 1280px the bar is 59px and `parkd`, the filter and the link keep their positions and the filter its 220px; only the summary's empty box is narrower.
 
 ## 3. Checks
 
-- [ ] 3.1 Integration gate. Run `npm run typecheck`, `npm test` and `npm run package`, and the headless Chrome measurement of a static copy of the list page at 440, 600, 700, 960 and 1280px.
+- [x] 3.1 Integration gate. Run `npm run typecheck`, `npm test` and `npm run package`, and the headless Chrome measurement of a static copy of the list page at 440, 600, 700, 960 and 1280px.
   - tdd: no — runs existing checks.
   - Acceptance: all three commands pass; the measurement reports no problem at any width, where before the change it reported overlaps at 440px and broken lines at 440, 600 and 700px.
   - Verify: the commands' exit codes and the measurement output, recorded here.
+  - verified: `npm run typecheck` exit 0; `npm test` 18 files, 248 tests pass; `npm run package` exit 0, `parkd-0.1.0.zip: 16 files`, `dist/list.html` holds `.bar-actions`. Measurement before: overlaps and broken lines at 440px (date on 5 lines over Rename), broken lines at 600px and 700px, none at 960px and 1280px. After: no problem at 440, 600, 700, 960 or 1280px.
 - [ ] 3.2 Manual check in Chrome. Load the unpacked `dist/` build, open the list beside DevTools at about 440px wide, then in a wide window.
   - tdd: no — needs a person looking at Chrome.
   - Acceptance: the user confirms that at 440px nothing overlaps, the buttons sit on their own line and the date reads on one line, and that the wide layout looks as before.
