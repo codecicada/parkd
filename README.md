@@ -18,6 +18,8 @@ Get parkd from the
   set it at `chrome://extensions/shortcuts`.
 - **Restore** — reopen one tab, one group, or everything.
 - **New window** — open a group in a new window of its own, apart from the tabs already open.
+- **Filter** — type in the search field (or press `/`) to show only the tabs whose title, URL or
+  group name contains the text; Escape clears it.
 - **Rename** — give a group a name, shown before its date; empty the name to clear it.
 - **Keep** — a kept group stays in the list after you restore it, for tabs you open often.
 - **Reorder** — drag a tab to a new place or another group, or press Alt+Up / Alt+Down.

@@ -20,7 +20,7 @@
 - [x] 2.3 Add the search field to the header in `list.html` and style it in `src/list/list.css`; in `src/list/list.ts`, keep the last state, redraw with the field's text on `input` and on storage changes, focus the field on `/` outside text fields and without modifiers, and clear it on Escape; verify with `npm run typecheck` and by reading the wiring against the spec
   - tdd: no — page wiring with no test harness for `list.ts`; its behavior is checked in Chrome in 3.2
   - Accept: the field is outside `#groups`; storage changes redraw with the current text; `/` in the rename box types a slash ("Focus with slash", "Clear with Escape", "Filter stays when the list changes", "Filter resets on reload")
-- [ ] 2.4 Describe the search field in `README.md` and `store/listing.md`; verify by reading each against the spec
+- [x] 2.4 Describe the search field in `README.md` and `store/listing.md`; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each says the list can be filtered by title, URL or group name, and nothing more
 
