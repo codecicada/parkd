@@ -32,8 +32,9 @@
 
 ## 4. Options page
 
-- [ ] 4.1 Add `loadSettings(raw)` and `SETTINGS_KEY = "parkd-settings"` to a new `src/core/settings.ts`, with tests in `src/core/settings.test.ts`; verify with `npx vitest run src/core/settings.test.ts`
+- [x] 4.1 Add `loadSettings(raw)` and `SETTINGS_KEY = "parkd-settings"` to a new `src/core/settings.ts`, with tests in `src/core/settings.test.ts`; verify with `npx vitest run src/core/settings.test.ts`
   - tdd: yes — the module does not exist yet
+  - red: `npx vitest run src/core/settings.test.ts` → `Error: Cannot find module './settings' imported from …/src/core/settings.test.ts`
   - Accept: `undefined`, `null`, `{}` and `{ showBadge: "no" }` give `{ showBadge: true }`; `{ showBadge: false }` gives `{ showBadge: false }` ("On by default")
 - [ ] 4.2 Make `watchBadge` in `src/chrome/badge.ts` read the settings with the list, clear the text when `showBadge` is false, and update on `storage.onChanged` for `parkd-settings` as well as `parkd`, with tests in `src/chrome/badge.test.ts`; verify with `npx vitest run src/chrome/badge.test.ts`
   - tdd: yes — `watchBadge` ignores settings today
