@@ -6,9 +6,10 @@
   - tdd: yes — `loadState` passes any `color` through and `reinsertTab` drops it today
   - red: AssertionError: expected undefined to be 'blue' // Object.is equality
   - Accept: a stored `color: "blue"` loads; `color: "teal"` or `color: 3` loads with no `color` key and the group kept; deleting the only tab of a blue group and undoing brings it back blue ("Undo keeps the colour")
-- [ ] 1.2 Add `splitByTabGroup(tabs, info)` to a new `src/core/tab-groups.ts` and `groupId?: number` to `TabInfo`, with tests in `src/core/tab-groups.test.ts`; verify with `npx vitest run src/core/tab-groups.test.ts`
+- [x] 1.2 Add `splitByTabGroup(tabs, info)` to a new `src/core/tab-groups.ts` and `groupId?: number` to `TabInfo`, with tests in `src/core/tab-groups.test.ts`; verify with `npx vitest run src/core/tab-groups.test.ts`
   - tdd: yes — the module does not exist yet
-  - Accept: tabs in groups 7 ("Work", blue) and 9 ("", red) and loose tabs give, in window order of first appearance, a block named "Work" coloured blue, an unnamed red block, then the loose tabs; a group id missing from `info` counts as loose; no loose tabs gives no loose block ("Park tab groups")
+  - red: Error: Cannot find module './tab-groups' imported from src/core/tab-groups.test.ts
+  - Accept: tabs in groups 7 ("Work", blue) and 9 ("", red) and loose tabs give, in window order of first appearance, a block named "Work" coloured blue, an unnamed red block, then the loose tabs; a group id missing from `info` counts as loose; a title is cleaned with `cleanName`, so "  Deep   work " names "Deep work" and a blank one names nothing; no loose tabs gives no loose block ("Park tab groups")
 - [ ] 1.3 Add `keepTabGroups` to `Settings` in `src/core/settings.ts`, `false` unless a stored `true`, with tests in `src/core/settings.test.ts`; verify with `npx vitest run src/core/settings.test.ts`
   - tdd: yes — `loadSettings` has no such field today
   - Accept: missing, `null` or `"yes"` give `false`; `true` gives `true`; `showBadge` reads as before ("Off by default")

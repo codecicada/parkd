@@ -55,6 +55,8 @@ export interface TabInfo {
   pinned: boolean;
   /** Selected in the tab strip; Chrome always counts the current tab. */
   highlighted?: boolean;
+  /** The Chrome tab group it sits in; -1 or no key for none. */
+  groupId?: number;
 }
 
 export const emptyState = (): ParkdState => ({ version: 1, groups: [] });
