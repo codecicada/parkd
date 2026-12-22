@@ -2,10 +2,11 @@
 
 ## 1. The shortcut
 
-- [ ] 1.1 Add `test/manifest.test.ts` that reads `public/manifest.json` and checks `commands._execute_action.suggested_key.default` is `Alt+Shift+P`, and that every suggested key has `Ctrl` or `Alt` (not both), optional `Shift`, and one allowed key; verify with `npx vitest run test/manifest.test.ts`
+- [x] 1.1 Add `test/manifest.test.ts` that reads `public/manifest.json` and checks `commands._execute_action.suggested_key.default` is `Alt+Shift+P`, and that every suggested key has `Ctrl` or `Alt` (not both), optional `Shift`, and one allowed key; verify with `npx vitest run test/manifest.test.ts`
   - tdd: yes — the manifest entry does not exist yet, so the test fails first
+  - red: `npx vitest run test/manifest.test.ts` → `AssertionError: expected undefined to be 'Alt+Shift+P' // Object.is equality`
   - Accept: the test fails while the manifest has no `commands`; a key such as `Ctrl+Alt+P` or `alt+shift+p` is rejected by the same check ("Suggested key")
-- [ ] 1.2 Add `"commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+P" } } }` to `public/manifest.json`; verify with `npx vitest run test/manifest.test.ts` and `npm run build`
+- [x] 1.2 Add `"commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+P" } } }` to `public/manifest.json`; verify with `npx vitest run test/manifest.test.ts` and `npm run build`
   - tdd: no — the test from 1.1 is its red
   - Accept: the manifest test passes; `dist/manifest.json` carries the command; `permissions` is unchanged
 - [ ] 1.3 Name the shortcut in the "Save" line of `README.md` and in the toolbar paragraph of `store/listing.md`, with `chrome://extensions/shortcuts` as the place to change or set it; verify by reading both against the spec
