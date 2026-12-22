@@ -25,18 +25,24 @@ function isGroup(value: unknown): value is Group {
   );
 }
 
-/** A group's name is kept only when it is a string; the group stays either way. */
-function withValidName(group: Group): Group {
-  if (group.name === undefined || isString(group.name)) return group;
-  const { name: _dropped, ...rest } = group;
-  return rest;
+/**
+ * A group's optional fields are kept only when valid: `name` as a string, `keep` as `true`.
+ * The group stays either way.
+ */
+function withValidFields(group: Group): Group {
+  const { name, keep, ...rest } = group;
+  return {
+    ...rest,
+    ...(isString(name) ? { name } : {}),
+    ...(keep === true ? { keep } : {}),
+  };
 }
 
 /** Reads stored data; anything missing or malformed becomes an empty list. */
 export function loadState(raw: unknown): ParkdState {
   const state = raw as ParkdState;
   if (!state || state.version !== 1 || !Array.isArray(state.groups)) return emptyState();
-  return { version: 1, groups: state.groups.filter(isGroup).map(withValidName) };
+  return { version: 1, groups: state.groups.filter(isGroup).map(withValidFields) };
 }
 
 function isDeleted(value: unknown): value is Deleted {
@@ -49,6 +55,7 @@ function isDeleted(value: unknown): value is Deleted {
     isString(deleted.group.id) &&
     typeof deleted.group.createdAt === "number" &&
     (deleted.group.name === undefined || isString(deleted.group.name)) &&
+    (deleted.group.keep === undefined || deleted.group.keep === true) &&
     Number.isInteger(deleted.index) &&
     isTab(deleted.tab)
   );

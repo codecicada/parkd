@@ -132,10 +132,17 @@ button {
   border-color: var(--danger);
 }
 
-/* Rename is not destructive, so it does not turn red. */
-.action.subtle.rename:hover {
+/* Rename and Keep are not destructive, so they do not turn red. */
+.action.subtle.rename:hover,
+.action.subtle.keep:hover {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+.action.subtle.keep.on {
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
 }
 
 .group-rename {

@@ -26,6 +26,16 @@ describe("loadState", () => {
     expect(groups).toEqual([named, { id: "o", createdAt: 2, tabs }, plain]);
     expect("name" in groups[1]!).toBe(false);
   });
+
+  it("keeps keep: true and drops any other keep value without dropping the group", () => {
+    const tabs = [{ id: "t", url: "https://a.test/", title: "A" }];
+    const kept = { id: "k", createdAt: 1, keep: true, tabs };
+    const odd = { id: "o", createdAt: 2, keep: "yes", tabs };
+    const off = { id: "f", createdAt: 3, keep: false, tabs };
+    const { groups } = loadState({ version: 1, groups: [kept, odd, off] });
+    expect(groups).toEqual([kept, { id: "o", createdAt: 2, tabs }, { id: "f", createdAt: 3, tabs }]);
+    expect("keep" in groups[2]!).toBe(false);
+  });
 });
 
 describe("loadUndo", () => {
@@ -41,6 +51,13 @@ describe("loadUndo", () => {
       record({ id: "g", createdAt: 1, name: "Trip" }),
     );
     expect(loadUndo(record({ id: "g", createdAt: 1 }))).toEqual(record({ id: "g", createdAt: 1 }));
+  });
+
+  it("keeps a tab record whose group is kept, and rejects any other keep value", () => {
+    expect(loadUndo(record({ id: "g", createdAt: 1, keep: true }))).toEqual(
+      record({ id: "g", createdAt: 1, keep: true }),
+    );
+    expect(loadUndo(record({ id: "g", createdAt: 1, keep: "yes" }))).toBeUndefined();
   });
 
   it("rejects a tab record whose group name is not a string", () => {

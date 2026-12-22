@@ -62,6 +62,36 @@ describe("restore", () => {
     expect(await parked()).toEqual([]);
   });
 
+  it("opens a kept group and leaves it listed", async () => {
+    const kept = { ...group("g", 1, ["a", "b"]), keep: true as const };
+    await seed(kept);
+
+    await runAction({ type: "restoreGroup", groupId: "g" }, 1);
+
+    expect(openUrls()).toEqual(["https://a.test/", "https://b.test/"]);
+    expect((await readState()).groups).toEqual([kept]);
+  });
+
+  it("opens one tab of a kept group and leaves the group whole", async () => {
+    const kept = { ...group("g", 1, ["a", "b"]), keep: true as const };
+    await seed(kept);
+
+    await runAction({ type: "restoreTab", groupId: "g", tabId: "a" }, 1);
+
+    expect(openUrls()).toEqual(["https://a.test/"]);
+    expect((await readState()).groups).toEqual([kept]);
+  });
+
+  it("restores everything and leaves only kept groups", async () => {
+    const kept = { ...group("kept", 1, ["a"]), keep: true as const };
+    await seed(kept, group("plain", 2, ["b"]));
+
+    await runAction({ type: "restoreAll" }, 1);
+
+    expect(openUrls()).toEqual(["https://b.test/", "https://a.test/"]);
+    expect((await readState()).groups).toEqual([kept]);
+  });
+
   it("keeps a tab parked when it cannot be opened", async () => {
     await seed(group("g", 1, ["a", "b"]));
     fake.failOpening("https://a.test/");
@@ -126,6 +156,24 @@ describe("renameGroup", () => {
     expect(isAction({ type: "renameGroup", groupId: "g", name: "Trip" })).toBe(true);
     expect(isAction({ type: "renameGroup", groupId: "g", name: 7 })).toBe(false);
     expect(isAction({ type: "renameGroup", name: "Trip" })).toBe(false);
+  });
+});
+
+describe("setKeep", () => {
+  it("turns Keep on and off", async () => {
+    await seed(group("g", 1, ["a"]));
+
+    await runAction({ type: "setKeep", groupId: "g", keep: true }, 1);
+    expect((await readState()).groups[0]?.keep).toBe(true);
+
+    await runAction({ type: "setKeep", groupId: "g", keep: false }, 1);
+    expect((await readState()).groups).toEqual([group("g", 1, ["a"])]);
+  });
+
+  it("is rejected without a boolean keep or a group id", () => {
+    expect(isAction({ type: "setKeep", groupId: "g", keep: true })).toBe(true);
+    expect(isAction({ type: "setKeep", groupId: "g", keep: "yes" })).toBe(false);
+    expect(isAction({ type: "setKeep", keep: true })).toBe(false);
   });
 });
 
@@ -318,6 +366,15 @@ describe("undo", () => {
     await undo(token);
 
     expect((await readState()).groups).toEqual([{ ...group("g", 5, ["a"]), name: "Trip" }]);
+  });
+
+  it("brings back a kept group deleted with its last tab, still kept", async () => {
+    await seed({ ...group("g", 5, ["a"]), keep: true });
+    const token = await del({ type: "deleteTab", groupId: "g", tabId: "a" });
+
+    await undo(token);
+
+    expect((await readState()).groups).toEqual([{ ...group("g", 5, ["a"]), keep: true }]);
   });
 
   it("keeps changes made since the delete", async () => {

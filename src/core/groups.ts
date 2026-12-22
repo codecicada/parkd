@@ -113,6 +113,17 @@ export function renameGroup(state: ParkdState, groupId: string, text: string): P
   return { ...state, groups };
 }
 
+/** Keeps a group after restore, or stops keeping it. An unknown id returns `state` itself. */
+export function setKeep(state: ParkdState, groupId: string, keep: boolean): ParkdState {
+  if (!findGroup(state, groupId)) return state;
+  const groups = state.groups.map((group) => {
+    if (group.id !== groupId) return group;
+    const { keep: _old, ...rest } = group;
+    return keep ? { ...rest, keep: true as const } : rest;
+  });
+  return { ...state, groups };
+}
+
 export function removeGroup(state: ParkdState, groupId: string): ParkdState {
   return { ...state, groups: state.groups.filter((group) => group.id !== groupId) };
 }
@@ -122,19 +133,26 @@ const listsTab = (state: ParkdState, tabId: string) =>
 
 /**
  * Puts a deleted tab back at `index` in its group, clamped to the group's length.
- * A group that was removed with its last tab comes back with its `id`, `createdAt` and `name`.
+ * A group that was removed with its last tab comes back with its `id`, `createdAt`, `name`
+ * and `keep`.
  * A tab already listed returns `state` itself.
  */
 export function reinsertTab(
   state: ParkdState,
-  group: Pick<Group, "id" | "createdAt" | "name">,
+  group: Pick<Group, "id" | "createdAt" | "name" | "keep">,
   index: number,
   tab: ParkedTab,
 ): ParkdState {
   if (listsTab(state, tab.id)) return state;
   if (!findGroup(state, group.id)) {
-    const { id, createdAt, name } = group;
-    return addGroup(state, { id, createdAt, ...(name === undefined ? {} : { name }), tabs: [tab] });
+    const { id, createdAt, name, keep } = group;
+    return addGroup(state, {
+      id,
+      createdAt,
+      ...(name === undefined ? {} : { name }),
+      ...(keep ? { keep } : {}),
+      tabs: [tab],
+    });
   }
   const groups = state.groups.map((g) => {
     if (g.id !== group.id) return g;

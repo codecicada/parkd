@@ -11,6 +11,7 @@ import {
   reinsertTab,
   removeTab,
   renameGroup,
+  setKeep,
   sortedGroups,
 } from "./groups";
 import { emptyState, type Group, type ParkdState } from "./types";
@@ -190,6 +191,11 @@ describe("reinsertTab", () => {
     expect(next.groups[0]!.name).toBe("Trip");
   });
 
+  it("brings back a removed group still kept", () => {
+    const next = reinsertTab(emptyState(), { id: "g", createdAt: 3, keep: true }, 0, tab("a"));
+    expect(next.groups[0]!.keep).toBe(true);
+  });
+
   it("leaves other groups untouched", () => {
     const other = group("other", 5, ["x"]);
     const state = stateOf(other, group("g", 1, ["a"]));
@@ -251,5 +257,19 @@ describe("renameGroup", () => {
 
   it("returns the state itself for an unknown group", () => {
     expect(renameGroup(state, "nope", "Trip")).toBe(state);
+  });
+});
+
+describe("setKeep", () => {
+  const state: ParkdState = { version: 1, groups: [group("g1", 1, ["a"])] };
+
+  it("keeps a group, and stops keeping it without leaving a keep key", () => {
+    const kept = setKeep(state, "g1", true);
+    expect(kept.groups[0]!.keep).toBe(true);
+    expect("keep" in setKeep(kept, "g1", false).groups[0]!).toBe(false);
+  });
+
+  it("returns the state itself for an unknown group", () => {
+    expect(setKeep(state, "nope", true)).toBe(state);
   });
 });
