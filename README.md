@@ -18,6 +18,10 @@ Get parkd from the
   set it at `chrome://extensions/shortcuts`.
 - **Count** — the toolbar icon shows how many tabs are parked. Turn it off in parkd's
   **Options** (right-click the icon).
+- **Tab groups** — turn on **Keep Chrome tab groups when parking** in the **Options** to park
+  each Chrome tab group as its own group, with its name and colour, and get it back as a tab
+  group when you restore it. Off by default; Chrome asks for the tab groups permission when
+  you turn it on.
 - **Restore** — reopen one tab, one group, or everything.
 - **New window** — open a group in a new window of its own, apart from the tabs already open.
 - **Filter** — type in the search field (or press `/`) to show only the tabs whose title, URL or
@@ -55,7 +59,8 @@ No account, no cloud sync, no analytics, no ads. Your tabs stay in your browser.
 | Permission | Why |
 |---|---|
 | `tabs` | Read the URL and title of the tabs you park, and close and reopen them. |
-| `storage` | Keep your parked tabs and your one option in the browser's local extension storage, and your latest delete in session storage so it can be undone. |
+| `storage` | Keep your parked tabs and your options in the browser's local extension storage, and your latest delete in session storage so it can be undone. |
+| `tabGroups` (optional) | Asked for only when you turn on keeping tab groups: read a tab group's name and colour when you park, and set them again when you restore. Turning the option off gives it back. |
 
 No host permissions. parkd never reads page content and never makes a network request.
 See the [privacy policy](PRIVACY.md).

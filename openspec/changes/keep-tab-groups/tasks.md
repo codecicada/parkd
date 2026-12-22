@@ -32,9 +32,10 @@
   - tdd: no — page wiring with no test harness; checked in Chrome in 4.2
   - Accept: `permissions` stays `["tabs", "storage"]`; ticking one box does not change the other ("Turn the option on", "Refuse the permission")
   - verified: typecheck and package exit 0; `dist/manifest.json` has `permissions` `["tabs","storage"]` and `optional_permissions` `["tabGroups"]`; `dist/options.html` holds the `keep-tab-groups` box
-- [ ] 3.2 Describe the option and the optional `tabGroups` permission in `README.md`, `store/listing.md` and `PRIVACY.md`, including their permission tables; verify by reading each against the spec
+- [x] 3.2 Describe the option and the optional `tabGroups` permission in `README.md`, `store/listing.md` and `PRIVACY.md`, including their permission tables; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each says the option is off by default, asks for `tabGroups` only when turned on, and what the permission is used for
+  - verified: README feature bullet and permission row, store description, permission bullet and justification row, and the privacy policy's stored options and permission bullet each say it is off by default, asked for only when turned on, and used to read and set a tab group's name and colour
 
 ## 4. Integration
 
