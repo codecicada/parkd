@@ -2,8 +2,9 @@
 
 ## 1. Core
 
-- [ ] 1.1 Add `filterGroups(groups, query)` to a new `src/core/filter.ts`, returning `{ group, shown }` per group with something to show, with tests in `src/core/filter.test.ts`; verify with `npx vitest run src/core/filter.test.ts`
+- [x] 1.1 Add `filterGroups(groups, query)` to a new `src/core/filter.ts`, returning `{ group, shown }` per group with something to show, with tests in `src/core/filter.test.ts`; verify with `npx vitest run src/core/filter.test.ts`
   - tdd: yes — the module does not exist yet, so the tests fail first
+  - red: `npx vitest run src/core/filter.test.ts` → `Error: Cannot find module './filter' imported from …/src/core/filter.test.ts`
   - Accept: "doc" shows only the "Docs" tab of a group; "EXAMPLE" matches a URL; a group named "Trip" shows whole for "trip"; groups with no match are left out; an empty or blank query returns every group whole; `group` is always the whole group ("Match by title", "Match by URL", "Group name matches", "Hide groups without a match")
 
 ## 2. List page
