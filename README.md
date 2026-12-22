@@ -14,6 +14,8 @@ Get parkd from the
 
 - **Save** — one click parks all tabs of the current window as a dated group. Select two or
   more tabs first (Shift-click, or Ctrl-click; ⌘-click on a Mac) to park only those.
+  **Alt+Shift+Period** (Option+Shift+Period on a Mac) does the same as the click; change or
+  set it at `chrome://extensions/shortcuts`.
 - **Restore** — reopen one tab, one group, or everything.
 - **Reorder** — drag a tab to a new place or another group, or press Alt+Up / Alt+Down.
 - **Undo** — after deleting a tab or a group, press Undo within 5 seconds to put it back.

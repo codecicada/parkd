@@ -18,7 +18,7 @@ Park your tabs. Come back later.
 ```text
 parkd saves every tab of a window to a list, closes them, and gives them back when you need them.
 
-Click the parkd button: the tabs of the current window are parked as one dated group, and the window is free again. Select two or more tabs first (Shift-click, or Ctrl-click; ⌘-click on a Mac) to park only those.
+Click the parkd button: the tabs of the current window are parked as one dated group, and the window is free again. Select two or more tabs first (Shift-click, or Ctrl-click; ⌘-click on a Mac) to park only those. Alt+Shift+Period (Option+Shift+Period on a Mac) does the same from the keyboard; change it at chrome://extensions/shortcuts.
 
 From the list you can:
 • Restore one tab, one group, or everything.
