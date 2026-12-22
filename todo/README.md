@@ -8,7 +8,7 @@ files the one before it just changed.
 | # | Change | Phase | New permission |
 |---|---|---|---|
 | 1 | add-delete-undo — done, archived as `2026-12-21-add-delete-undo` | Safety | none |
-| 2 | [add-park-selected-tabs](add-park-selected-tabs.md) | Faster save | none |
+| 2 | add-park-selected-tabs — done, archived as `2026-12-21-add-park-selected-tabs` | Faster save | none |
 | 3 | [add-park-shortcut](add-park-shortcut.md) | Faster save | none (`commands` key) |
 | 4 | [add-group-names](add-group-names.md) | Organize | none |
 | 5 | [add-group-lock](add-group-lock.md) | Organize | none |
