@@ -16,6 +16,7 @@ Get parkd from the
   more tabs first (Shift-click, or Ctrl-click; ⌘-click on a Mac) to park only those.
   **Alt+Shift+Period** (Option+Shift+Period on a Mac) does the same as the click; change or
   set it at `chrome://extensions/shortcuts`.
+- **Count** — the toolbar icon shows how many tabs are parked.
 - **Restore** — reopen one tab, one group, or everything.
 - **New window** — open a group in a new window of its own, apart from the tabs already open.
 - **Filter** — type in the search field (or press `/`) to show only the tabs whose title, URL or

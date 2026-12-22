@@ -16,7 +16,7 @@
 - [x] 2.2 Call `watchBadge()` at top level in `src/background.ts`; verify with `npm run typecheck` and `npm run package`, and that `dist/background.js` contains `setBadgeText`
   - tdd: no — one call in the worker's entry, which has no test harness; its effect is checked in Chrome in 3.2
   - Accept: the worker registers the badge listeners on every start
-- [ ] 2.3 Describe the badge in `README.md` and `store/listing.md`; verify by reading each against the spec
+- [x] 2.3 Describe the badge in `README.md` and `store/listing.md`; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each says the toolbar icon shows how many tabs are parked, and nothing more
 
