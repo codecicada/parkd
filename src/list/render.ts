@@ -175,8 +175,9 @@ function renderGroup(
   const newWindowTitle = group.keep
     ? "Open these tabs in a new window; the group stays in the list"
     : "Open these tabs in a new window and remove the group";
-  head.append(
-    heading,
+  // One block, so on a narrow page the buttons wrap together instead of squeezing the title.
+  const actions = el("div", "group-actions");
+  actions.append(
     rename,
     keep,
     button("New window", "action subtle new-window", newWindowTitle, () =>
@@ -189,6 +190,7 @@ function renderGroup(
       dispatch({ type: "deleteGroup", groupId: group.id }),
     ),
   );
+  head.append(heading, actions);
 
   const list = el("ul", "tabs");
   for (const tab of shown) {

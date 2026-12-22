@@ -2,10 +2,12 @@
 
 ## 1. Group header
 
-- [ ] 1.1 Wrap the group buttons. In `renderGroup` (`src/list/render.ts`), append the Rename, Keep, New window, Restore and Delete buttons to a `div.group-actions` and append that div after the title. Add a test in `src/list/render.test.ts` that each `.group-head` has exactly two children, `.group-title` and `.group-actions`, and that `.group-actions` holds the five buttons in that order.
+- [x] 1.1 Wrap the group buttons. In `renderGroup` (`src/list/render.ts`), append the Rename, Keep, New window, Restore and Delete buttons to a `div.group-actions` and append that div after the title. Add a test in `src/list/render.test.ts` that each `.group-head` has exactly two children, `.group-title` and `.group-actions`, and that `.group-actions` holds the five buttons in that order.
   - tdd: yes — the wrapper is DOM structure jsdom can see.
   - Acceptance: the new test passes; every existing render test passes unchanged.
   - Verify: `npx vitest run src/list/render.test.ts`.
+  - red: `npx vitest run src/list/render.test.ts` → `AssertionError: expected [ 'group-title', …(5) ] to deeply equal [ 'group-title', 'group-actions' ]`
+  - verified: 32 of 32 render tests pass.
 - [ ] 1.2 Let the group header wrap. In `src/list/list.css`: `.group-head` gets `flex-wrap: wrap`; `.group-title` and `.group-rename` get `flex: 1 1 15rem`; `.group-actions` is a wrapping flex row with an 8px gap; `.group-date`, `.group-count` and `.action` get `white-space: nowrap`.
   - tdd: no — jsdom does no layout; checked by measurement in 3.1.
   - Acceptance: at 440px no title text overlaps a button and the date and every button sit on one line; at 960px and 1280px the header is 49px high, as before.
