@@ -184,6 +184,7 @@ function findDeleted(
       createdAt: group.createdAt,
       ...(group.name === undefined ? {} : { name: group.name }),
       ...(group.keep ? { keep: group.keep } : {}),
+      ...(group.color ? { color: group.color } : {}),
     },
     index,
     tab: group.tabs[index]!,

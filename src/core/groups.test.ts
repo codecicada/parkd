@@ -191,6 +191,11 @@ describe("reinsertTab", () => {
     expect(next.groups[0]!.name).toBe("Trip");
   });
 
+  it("brings back a removed group with its colour", () => {
+    const next = reinsertTab(emptyState(), { id: "g", createdAt: 3, color: "blue" }, 0, tab("a"));
+    expect(next.groups[0]!.color).toBe("blue");
+  });
+
   it("brings back a removed group still kept", () => {
     const next = reinsertTab(emptyState(), { id: "g", createdAt: 3, keep: true }, 0, tab("a"));
     expect(next.groups[0]!.keep).toBe(true);

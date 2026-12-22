@@ -2,8 +2,9 @@
 
 ## 1. Core
 
-- [ ] 1.1 Add `TabGroupColor` and `color?: TabGroupColor` to `Group` in `src/core/types.ts`; keep a valid colour and drop any other in `loadState` and `loadUndo` in `src/core/state.ts`; carry `color` in the tab undo record through `reinsertTab` in `src/core/groups.ts` and `findDeleted` in `src/chrome/actions.ts`, with tests in `src/core/state.test.ts`, `src/core/groups.test.ts` and `src/chrome/actions.test.ts`; verify with `npx vitest run src/core src/chrome/actions.test.ts`
+- [x] 1.1 Add `TabGroupColor` and `color?: TabGroupColor` to `Group` in `src/core/types.ts`; keep a valid colour and drop any other in `loadState` and `loadUndo` in `src/core/state.ts`; carry `color` in the tab undo record through `reinsertTab` in `src/core/groups.ts` and `findDeleted` in `src/chrome/actions.ts`, with tests in `src/core/state.test.ts`, `src/core/groups.test.ts` and `src/chrome/actions.test.ts`; verify with `npx vitest run src/core src/chrome/actions.test.ts`
   - tdd: yes — `loadState` passes any `color` through and `reinsertTab` drops it today
+  - red: AssertionError: expected undefined to be 'blue' // Object.is equality
   - Accept: a stored `color: "blue"` loads; `color: "teal"` or `color: 3` loads with no `color` key and the group kept; deleting the only tab of a blue group and undoing brings it back blue ("Undo keeps the colour")
 - [ ] 1.2 Add `splitByTabGroup(tabs, info)` to a new `src/core/tab-groups.ts` and `groupId?: number` to `TabInfo`, with tests in `src/core/tab-groups.test.ts`; verify with `npx vitest run src/core/tab-groups.test.ts`
   - tdd: yes — the module does not exist yet
