@@ -2,8 +2,9 @@
 
 ## 1. Core
 
-- [ ] 1.1 Add `badgeText(state)` to a new `src/core/badge.ts`, with tests in `src/core/badge.test.ts`; verify with `npx vitest run src/core/badge.test.ts`
+- [x] 1.1 Add `badgeText(state)` to a new `src/core/badge.ts`, with tests in `src/core/badge.test.ts`; verify with `npx vitest run src/core/badge.test.ts`
   - tdd: yes — the module does not exist yet, so the tests fail first
+  - red: `npx vitest run src/core/badge.test.ts` → `Error: Cannot find module './badge' imported from …/src/core/badge.test.ts`
   - Accept: an empty list gives `""`; 12 tabs across groups give `"12"`; 999 give `"999"`; 1000 give `"999+"` ("Tabs are parked", "Nothing is parked", "More than 999 tabs")
 
 ## 2. Badge
