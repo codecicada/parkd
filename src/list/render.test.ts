@@ -53,6 +53,15 @@ describe("render", () => {
     expect([...plain!.children].map((n) => n.className)).toEqual(["group-date", "group-count"]);
   });
 
+  it("keeps a group's buttons together, after its title", () => {
+    show(group("g", 1000, ["a"]));
+
+    const head = container.querySelector(".group-head")!;
+    expect([...head.children].map((n) => n.className)).toEqual(["group-title", "group-actions"]);
+    const labels = [...head.querySelector(".group-actions")!.children].map((n) => n.textContent);
+    expect(labels).toEqual(["Rename", "Keep", "New window", "Restore", "Delete"]);
+  });
+
   it("shows Keep as a toggle that sends the opposite of the group's state", () => {
     show({ ...group("kept", 2, ["a"]), keep: true }, group("plain", 1, ["b"]));
 
