@@ -132,9 +132,10 @@ button {
   border-color: var(--danger);
 }
 
-/* Rename and Keep are not destructive, so they do not turn red. */
+/* Rename, Keep and New window are not destructive, so they do not turn red. */
 .action.subtle.rename:hover,
-.action.subtle.keep:hover {
+.action.subtle.keep:hover,
+.action.subtle.new-window:hover {
   color: var(--accent);
   border-color: var(--accent);
 }

@@ -13,8 +13,9 @@
 
 ## 2. List page
 
-- [ ] 2.1 Add a New window button between Keep and Restore in `renderGroup` in `src/list/render.ts`, styled `action subtle new-window`, dispatching `{ type: "restoreGroup", groupId, newWindow: true }`, with a tooltip that says whether the group is removed or stays; give it the neutral hover in `src/list/list.css`; tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
+- [x] 2.1 Add a New window button between Keep and Restore in `renderGroup` in `src/list/render.ts`, styled `action subtle new-window`, dispatching `{ type: "restoreGroup", groupId, newWindow: true }`, with a tooltip that says whether the group is removed or stays; give it the neutral hover in `src/list/list.css`; tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
   - tdd: yes — there is no New window button today
+  - red: `npx vitest run src/list/render.test.ts` → `AssertionError: expected [] to deeply equal [ …(2) ]` (2 failed: no New window button)
   - Accept: clicking New window dispatches the action with `newWindow: true`; a kept group's tooltip says the group stays; header buttons read Rename, Keep, New window, Restore, Delete ("Restore a group in a new window")
 - [ ] 2.2 Describe New window in `README.md` and `store/listing.md`; verify by reading each against the spec
   - tdd: no — documentation

@@ -71,6 +71,16 @@ describe("render", () => {
     expect(titles).toEqual(["Open these tabs; the group stays in the list", "Open these tabs and remove the group"]);
   });
 
+  it("says in the New window tooltip whether the group stays", () => {
+    show({ ...group("kept", 2, ["a"]), keep: true }, group("plain", 1, ["b"]));
+
+    const titles = [...container.querySelectorAll<HTMLButtonElement>("button.new-window")].map((b) => b.title);
+    expect(titles).toEqual([
+      "Open these tabs in a new window; the group stays in the list",
+      "Open these tabs in a new window and remove the group",
+    ]);
+  });
+
   it("says nothing is parked when the list is empty", () => {
     show();
 
@@ -113,13 +123,22 @@ describe("render", () => {
   it("wires group and tab buttons to their actions", () => {
     show(group("g", 1, ["a"]));
 
-    const [rename, keep, restore, del] = container.querySelectorAll<HTMLButtonElement>(".group-head button");
-    expect([rename, keep].map((b) => b!.textContent)).toEqual(["Rename", "Keep"]);
+    const [rename, keep, newWindow, restore, del] =
+      container.querySelectorAll<HTMLButtonElement>(".group-head button");
+    expect([rename, keep, newWindow, restore, del].map((b) => b!.textContent)).toEqual([
+      "Rename",
+      "Keep",
+      "New window",
+      "Restore",
+      "Delete",
+    ]);
+    newWindow!.click();
     restore!.click();
     del!.click();
     container.querySelector<HTMLButtonElement>(".remove")!.click();
 
     expect(dispatch.mock.calls.map(([action]) => action)).toEqual([
+      { type: "restoreGroup", groupId: "g", newWindow: true },
       { type: "restoreGroup", groupId: "g" },
       { type: "deleteGroup", groupId: "g" },
       { type: "deleteTab", groupId: "g", tabId: "a" },
