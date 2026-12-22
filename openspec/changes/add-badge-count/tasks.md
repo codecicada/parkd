@@ -46,6 +46,7 @@
 - [x] 4.4 Say in `README.md`, `store/listing.md` and `PRIVACY.md` that the count can be turned off in the options, and that `storage` also keeps this setting; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each names the option once, and the storage permission line mentions the setting
-- [ ] 4.5 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-badge-count --strict`, then reload `dist/` unpacked in Chrome: open Options from the toolbar icon's menu, untick the box, park a window, restart Chrome, tick it again; verify every command exits 0 and each step matches its scenario
+- [x] 4.5 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-badge-count --strict`, then reload `dist/` unpacked in Chrome: open Options from the toolbar icon's menu, untick the box, park a window, restart Chrome, tick it again; verify every command exits 0 and each step matches its scenario
   - tdd: no — integration check and real browser
   - Accept: all four commands pass; the badge stays empty while the box is unticked and shows the count once it is ticked
+  - verified: all four commands exit 0; the user ran each Chrome step on 2026-12-22 and reported it passed
