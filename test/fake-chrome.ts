@@ -20,13 +20,18 @@ export interface FakeChrome {
   session: Record<string, unknown>;
   /** Makes the next `storage.local.set` reject. */
   failNextWrite(): void;
-  /** Makes `tabs.create` reject for this URL. */
+  /** Ids of the windows `windows.create` opened, in order. */
+  windows: number[];
+  /** Makes `tabs.create` and `windows.create` reject for this URL. */
   failOpening(url: string): void;
   addTab(tab: Partial<FakeTab> & { url: string; windowId?: number }): FakeTab;
 }
 
 export function installFakeChrome(): FakeChrome {
   let nextId = 1;
+  // Window 1 is the one the tests run the list page in.
+  let nextWindowId = 2;
+  const windows: number[] = [];
   let failWrite = false;
   const unopenable = new Set<string>();
   const tabs: FakeTab[] = [];
@@ -85,6 +90,16 @@ export function installFakeChrome(): FakeChrome {
         for (const id of list) tabs.splice(tabs.findIndex((t) => t.id === id), 1);
       },
     },
+    windows: {
+      create: async ({ url, focused }: { url: string; focused?: boolean }) => {
+        if (unopenable.has(url)) throw new Error(`cannot open ${url}`);
+        const id = nextWindowId++;
+        windows.push(id);
+        const tab = addTab({ windowId: id, url });
+        setActive(tab);
+        return { id, focused: focused ?? true, tabs: [{ ...tab }] };
+      },
+    },
     storage: {
       local: {
         get: async (key: string) => (key in storage ? { [key]: structuredClone(storage[key]) } : {}),
@@ -115,6 +130,7 @@ export function installFakeChrome(): FakeChrome {
     tabs,
     storage,
     session,
+    windows,
     addTab,
     failNextWrite: () => {
       failWrite = true;

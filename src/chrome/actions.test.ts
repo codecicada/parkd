@@ -102,6 +102,63 @@ describe("restore", () => {
     expect(await parked()).toEqual(["g:a"]);
   });
 
+  const inWindow = (windowId: number) =>
+    fake.tabs.filter((t) => t.windowId === windowId).map((t) => t.url);
+
+  it("opens a group in one new window, in saved order, and removes it", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+
+    await runAction({ type: "restoreGroup", groupId: "g", newWindow: true }, 1);
+
+    expect(fake.windows).toEqual([2]);
+    expect(inWindow(2)).toEqual(["https://a.test/", "https://b.test/"]);
+    expect(inWindow(1)).toEqual([]);
+    expect(await parked()).toEqual([]);
+  });
+
+  it("opens a kept group in a new window and leaves it listed", async () => {
+    const kept = { ...group("g", 1, ["a", "b"]), keep: true as const };
+    await seed(kept);
+
+    await runAction({ type: "restoreGroup", groupId: "g", newWindow: true }, 1);
+
+    expect(inWindow(2)).toEqual(["https://a.test/", "https://b.test/"]);
+    expect((await readState()).groups).toEqual([kept]);
+  });
+
+  it("keeps a tab parked when it cannot open in the new window", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+    fake.failOpening("https://b.test/");
+
+    await runAction({ type: "restoreGroup", groupId: "g", newWindow: true }, 1);
+
+    expect(inWindow(2)).toEqual(["https://a.test/"]);
+    expect(await parked()).toEqual(["g:b"]);
+  });
+
+  it("opens the new window with the first tab that opens", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+    fake.failOpening("https://a.test/");
+
+    await runAction({ type: "restoreGroup", groupId: "g", newWindow: true }, 1);
+
+    expect(fake.windows).toEqual([2]);
+    expect(inWindow(2)).toEqual(["https://b.test/"]);
+    expect(await parked()).toEqual(["g:a"]);
+  });
+
+  it("opens no window when no tab can open", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+    fake.failOpening("https://a.test/");
+    fake.failOpening("https://b.test/");
+
+    await runAction({ type: "restoreGroup", groupId: "g", newWindow: true }, 1);
+
+    expect(fake.windows).toEqual([]);
+    expect(openUrls()).toEqual([]);
+    expect(await parked()).toEqual(["g:a,b"]);
+  });
+
   it("ignores a tab that is no longer parked", async () => {
     await seed(group("g", 1, ["a"]));
 
@@ -137,6 +194,13 @@ describe("isAction", () => {
     expect(isAction({ type: "restoreAll" })).toBe(true);
     expect(isAction({ type: "eval" })).toBe(false);
     expect(isAction(null)).toBe(false);
+  });
+
+  it("accepts restoreGroup with no newWindow or newWindow: true, and nothing else", () => {
+    expect(isAction({ type: "restoreGroup", groupId: "g" })).toBe(true);
+    expect(isAction({ type: "restoreGroup", groupId: "g", newWindow: true })).toBe(true);
+    expect(isAction({ type: "restoreGroup", groupId: "g", newWindow: "yes" })).toBe(false);
+    expect(isAction({ type: "restoreGroup", groupId: "g", newWindow: false })).toBe(false);
   });
 });
 

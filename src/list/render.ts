@@ -154,10 +154,16 @@ function renderGroup(group: Group, groups: Group[], dispatch: Dispatch): HTMLEle
   const restoreTitle = group.keep
     ? "Open these tabs; the group stays in the list"
     : "Open these tabs and remove the group";
+  const newWindowTitle = group.keep
+    ? "Open these tabs in a new window; the group stays in the list"
+    : "Open these tabs in a new window and remove the group";
   head.append(
     heading,
     rename,
     keep,
+    button("New window", "action subtle new-window", newWindowTitle, () =>
+      dispatch({ type: "restoreGroup", groupId: group.id, newWindow: true }),
+    ),
     button("Restore", "action", restoreTitle, () =>
       dispatch({ type: "restoreGroup", groupId: group.id }),
     ),
