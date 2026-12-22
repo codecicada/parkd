@@ -13,7 +13,7 @@
   - tdd: yes — `watchBadge` does not exist yet
   - red: `npx vitest run src/chrome/badge.test.ts` → `Error: Cannot find module './badge' imported from …/src/chrome/badge.test.ts`
   - Accept: after `watchBadge()` with 4 stored tabs the badge reads "4" in `#266354` with `#ffffff` text; parking 2 more tabs makes it "6"; a restore that empties the list clears it; firing `onStartup` sets it again from storage; a change to another storage key leaves it alone ("After a park", "After a restore", "Browser restart")
-- [ ] 2.2 Call `watchBadge()` at top level in `src/background.ts`; verify with `npm run typecheck` and `npm run package`, and that `dist/background.js` contains `setBadgeText`
+- [x] 2.2 Call `watchBadge()` at top level in `src/background.ts`; verify with `npm run typecheck` and `npm run package`, and that `dist/background.js` contains `setBadgeText`
   - tdd: no — one call in the worker's entry, which has no test harness; its effect is checked in Chrome in 3.2
   - Accept: the worker registers the badge listeners on every start
 - [ ] 2.3 Describe the badge in `README.md` and `store/listing.md`; verify by reading each against the spec
