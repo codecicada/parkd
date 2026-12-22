@@ -17,6 +17,7 @@ Get parkd from the
   **Alt+Shift+Period** (Option+Shift+Period on a Mac) does the same as the click; change or
   set it at `chrome://extensions/shortcuts`.
 - **Restore** — reopen one tab, one group, or everything.
+- **Rename** — give a group a name, shown before its date; empty the name to clear it.
 - **Reorder** — drag a tab to a new place or another group, or press Alt+Up / Alt+Down.
 - **Undo** — after deleting a tab or a group, press Undo within 5 seconds to put it back.
 - **Import / export** — plain text in a simple form, so your list is never locked in.
@@ -24,9 +25,11 @@ Get parkd from the
 ## Import and export
 
 Open **Import / export** from the list page. Export shows every parked tab as text you can
-copy; Import takes the same text back. One tab per line, a blank line between groups:
+copy; Import takes the same text back. One tab per line, a blank line between groups, and
+a `# name` line first for a named group:
 
 ```text
+# Reading
 https://example.com/ | Example
 https://example.org/docs | Docs
 

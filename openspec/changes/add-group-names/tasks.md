@@ -40,7 +40,7 @@
   - tdd: yes — there is no Rename button today
   - red: `npx vitest run src/list/render.test.ts` → `TypeError: Cannot read properties of undefined (reading 'click')` (6 failed: no Rename button)
   - Accept: Rename then `Trip` and Enter dispatches `{ type: "renameGroup", groupId, name: "Trip" }`; Escape dispatches nothing and restores the title; the box starts with the current name ("Name a group", "Cancel a rename", "Clear a name")
-- [ ] 3.4 Describe naming and the `# name` line in `README.md`, `store/listing.md` and the format hint in `transfer.html`; verify by reading each against the specs
+- [x] 3.4 Describe naming and the `# name` line in `README.md`, `store/listing.md` and the format hint in `transfer.html`; verify by reading each against the specs
   - tdd: no — documentation
   - Accept: each says a group can be renamed from the list page and that a named group's block starts with `# name`, and nothing more
 
