@@ -43,8 +43,8 @@ function keyProblem(shortcut: string): string | undefined {
 }
 
 describe("keyboard shortcut", () => {
-  it("suggests Alt+Shift+P for the toolbar action", () => {
-    expect(commands?._execute_action?.suggested_key?.default).toBe("Alt+Shift+P");
+  it("suggests Alt+Shift+Period for the toolbar action", () => {
+    expect(commands?._execute_action?.suggested_key?.default).toBe("Alt+Shift+Period");
   });
 
   it("suggests only keys Chrome accepts", () => {
@@ -57,7 +57,7 @@ describe("keyboard shortcut", () => {
 });
 
 describe("keyProblem", () => {
-  it.each(["Alt+Shift+P", "Ctrl+Shift+Comma", "Alt+1"])("accepts %s", (shortcut) => {
+  it.each(["Alt+Shift+Period", "Ctrl+Shift+Comma", "Alt+1"])("accepts %s", (shortcut) => {
     expect(keyProblem(shortcut)).toBeUndefined();
   });
 

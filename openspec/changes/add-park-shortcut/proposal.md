@@ -1,6 +1,6 @@
 # Proposal
 
-- Alt+Shift+P parks, exactly as a toolbar click does.
+- Alt+Shift+Period parks, exactly as a toolbar click does.
 - Users can change or set the key in Chrome's own shortcut settings.
 - No new Chrome permission.
 
@@ -10,7 +10,7 @@ Parking, the core action, takes a mouse trip to the toolbar.
 
 ## What Changes
 
-- The manifest suggests Alt+Shift+P for the toolbar action.
+- The manifest suggests Alt+Shift+Period for the toolbar action.
 - The shortcut parks the window, or only the selected tabs when two or more are selected.
 - README and store text name the shortcut and where to change it.
 
