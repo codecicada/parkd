@@ -14,7 +14,7 @@ files the one before it just changed.
 | 5 | add-group-lock — done, archived as `2026-12-22-add-group-lock` | Organize | none |
 | 6 | add-restore-new-window — done, archived as `2026-12-22-add-restore-new-window` | Organize | none |
 | 7 | add-list-search — done, archived as `2026-12-22-add-list-search` | Organize | none |
-| 8 | [add-badge-count](add-badge-count.md) | Organize | none |
+| 8 | add-badge-count — done, archived as `2026-12-22-add-badge-count` | Organize | none |
 | 9 | [keep-tab-groups](keep-tab-groups.md) | Fidelity | `tabGroups` |
 | 10 | [add-favicons](add-favicons.md) | Fidelity | `favicon` |
 | 11 | [add-tab-context-menu](add-tab-context-menu.md) | Maybe | `contextMenus` |
