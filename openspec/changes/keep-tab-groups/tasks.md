@@ -43,6 +43,7 @@
   - tdd: no — integration check
   - Accept: all four pass on the final tree
   - verified: typecheck 0, 247 tests passed, package 0, validate passed; `dist/manifest.json` keeps `permissions` `["tabs","storage"]` with `optional_permissions` `["tabGroups"]`, and the module worker `dist/background.js` imports the `tab-groups` chunk
-- [ ] 4.2 Reload `dist/` unpacked in Chrome: park a window with tab groups while the option is off; tick it and decline, then tick it and accept; park a window with two tab groups and a loose tab; restore each group, one in a new window; restore one tab of a coloured group; remove the permission in `chrome://extensions` and restore a coloured group; delete a coloured group's last tab and undo; verify by eye against the spec scenarios
+- [x] 4.2 Reload `dist/` unpacked in Chrome: park a window with tab groups while the option is off; tick it and decline, then tick it and accept; park a window with two tab groups and a loose tab; restore each group, one in a new window; restore one tab of a coloured group; remove the permission in `chrome://extensions` and restore a coloured group; delete a coloured group's last tab and undo; verify by eye against the spec scenarios
   - tdd: no — needs a real browser
   - Accept: each step matches its scenario
+  - verified: the user ran each Chrome step on 2026-12-22 (option off, deny then allow, park with two tab groups and a loose tab, restore in the current and a new window, restore one tab, permission removed, undo) and reported it passed
