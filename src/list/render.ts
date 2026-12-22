@@ -131,8 +131,18 @@ function editName(group: Group, heading: HTMLElement, rename: HTMLButtonElement,
   input.select();
 }
 
-/** `shown` is the tabs the filter lets through; the buttons still act on the whole group. */
-function renderGroup(group: Group, shown: ParkedTab[], groups: Group[], dispatch: Dispatch): HTMLElement {
+/**
+ * `shown` is the tabs the filter lets through; the buttons still act on the whole group.
+ * With `movable` false, as while filtered, tabs cannot be dragged or moved with Alt+Up/Down:
+ * move targets count hidden tabs, so a move could land out of sight.
+ */
+function renderGroup(
+  group: Group,
+  shown: ParkedTab[],
+  groups: Group[],
+  dispatch: Dispatch,
+  movable: boolean,
+): HTMLElement {
   const section = el("section", "group");
 
   const head = el("div", "group-head");
@@ -184,26 +194,28 @@ function renderGroup(group: Group, shown: ParkedTab[], groups: Group[], dispatch
   for (const tab of shown) {
     const item = el("li", "tab");
     item.dataset.tabId = tab.id;
-    item.setAttribute("draggable", "true");
-    item.addEventListener("dragstart", (event) => {
-      if (!event.dataTransfer) return;
-      dragging = { groupId: group.id, tabId: tab.id };
-      event.dataTransfer.setData(TAB_TYPE, tab.id);
-      event.dataTransfer.effectAllowed = "move";
-      item.classList.add("dragging");
-    });
-    item.addEventListener("dragend", () => {
-      dragging = undefined;
-      item.classList.remove("dragging");
-      clearDropMarks(item.closest("main") ?? document);
-    });
+    item.setAttribute("draggable", String(movable));
+    if (movable) {
+      item.addEventListener("dragstart", (event) => {
+        if (!event.dataTransfer) return;
+        dragging = { groupId: group.id, tabId: tab.id };
+        event.dataTransfer.setData(TAB_TYPE, tab.id);
+        event.dataTransfer.effectAllowed = "move";
+        item.classList.add("dragging");
+      });
+      item.addEventListener("dragend", () => {
+        dragging = undefined;
+        item.classList.remove("dragging");
+        clearDropMarks(item.closest("main") ?? document);
+      });
+    }
 
     const link = el("a", "tab-link", tab.title);
     link.href = tab.url;
     link.title = tab.url;
     // The row drags; the link must not, or it would carry its URL to other pages.
     link.setAttribute("draggable", "false");
-    link.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
+    if (movable) link.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
     link.addEventListener("click", (event) => {
       // A plain click restores; modified clicks keep the browser's own link behavior.
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
@@ -212,14 +224,16 @@ function renderGroup(group: Group, shown: ParkedTab[], groups: Group[], dispatch
       event.preventDefault();
       dispatch({ type: "restoreTab", groupId: group.id, tabId: tab.id });
     });
-    link.addEventListener("keydown", (event) => {
-      const direction: Direction | undefined =
-        event.key === "ArrowUp" ? "up" : event.key === "ArrowDown" ? "down" : undefined;
-      if (!direction || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      const to = keyboardTarget(groups, group.id, tab.id, direction);
-      if (to) dispatch({ type: "moveTab", fromGroupId: group.id, tabId: tab.id, ...to });
-    });
+    if (movable) {
+      link.addEventListener("keydown", (event) => {
+        const direction: Direction | undefined =
+          event.key === "ArrowUp" ? "up" : event.key === "ArrowDown" ? "down" : undefined;
+        if (!direction || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        const to = keyboardTarget(groups, group.id, tab.id, direction);
+        if (to) dispatch({ type: "moveTab", fromGroupId: group.id, tabId: tab.id, ...to });
+      });
+    }
     item.append(
       link,
       button("×", "remove", "Remove without opening", () =>
@@ -228,7 +242,7 @@ function renderGroup(group: Group, shown: ParkedTab[], groups: Group[], dispatch
     );
     list.append(item);
   }
-  acceptDrops(list, group, dispatch);
+  if (movable) acceptDrops(list, group, dispatch);
 
   section.append(head, list);
   return section;
@@ -282,7 +296,7 @@ export function render(
   }
 
   container.replaceChildren(
-    ...visible.map(({ group, shown }) => renderGroup(group, shown, groups, dispatch)),
+    ...visible.map(({ group, shown }) => renderGroup(group, shown, groups, dispatch, !filtered)),
   );
 
   if (focusedTab !== undefined) {

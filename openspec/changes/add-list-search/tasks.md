@@ -13,8 +13,9 @@
   - tdd: yes — `render` draws every tab today
   - red: `npx vitest run src/list/render.test.ts` → `AssertionError: expected [ 'alpha', 'beta', 'bravo', …(3) ] to deeply equal [ 'beta', 'bravo' ]` (3 failed: every tab drawn, Restore all shown)
   - Accept: a filtered render shows only matching rows with the counts above; Restore all is hidden while the query holds text; a group's Restore still dispatches `restoreGroup` for the whole group; an empty list still says "Nothing is parked." ("Match by title", "Hide groups without a match", "Nothing matches", "Group actions while filtered", "Restore all while filtered")
-- [ ] 2.2 While the query holds text, draw tabs with `draggable="false"`, skip the Alt+Up/Down handler and ignore drops in `src/list/render.ts`, with tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
+- [x] 2.2 While the query holds text, draw tabs with `draggable="false"`, skip the Alt+Up/Down handler and ignore drops in `src/list/render.ts`, with tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
   - tdd: yes — moves work whatever the list shows today
+  - red: `npx vitest run src/list/render.test.ts` → `AssertionError: expected 'true' to be 'false' // Object.is equality` (rows stayed draggable while filtered)
   - Accept: while filtered, Alt+ArrowDown on a tab dispatches nothing and rows are not draggable; with an empty query, moves work as before ("Moves while filtered")
 - [ ] 2.3 Add the search field to the header in `list.html` and style it in `src/list/list.css`; in `src/list/list.ts`, keep the last state, redraw with the field's text on `input` and on storage changes, focus the field on `/` outside text fields and without modifiers, and clear it on Escape; verify with `npm run typecheck` and by reading the wiring against the spec
   - tdd: no — page wiring with no test harness for `list.ts`; its behavior is checked in Chrome in 3.2

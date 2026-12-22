@@ -307,6 +307,23 @@ describe("reordering", () => {
     expect(dispatch).not.toHaveBeenCalled();
   });
 
+  it("turns moves off while the list is filtered", () => {
+    showFiltered("x", group("g", 1, ["xa", "xb", "c"]));
+    layOut();
+
+    expect(row("xa").getAttribute("draggable")).toBe("false");
+    expect(link("xa").hasAttribute("aria-keyshortcuts")).toBe(false);
+    const event = new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true, cancelable: true });
+    link("xa").dispatchEvent(event);
+    drag(row("xb"), "dragstart");
+    const over = drag(row("xa"), "dragover", 5);
+    drag(row("xa"), "drop", 5);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(over.defaultPrevented).toBe(false);
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
   it("moves the focused tab with Alt+Up and Alt+Down", () => {
     show(group("older", 1, ["c", "d"]), group("newer", 2, ["a", "b"]));
     const key = (tabId: string, key: string, init: KeyboardEventInit = { altKey: true }) => {
