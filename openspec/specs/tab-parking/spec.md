@@ -97,7 +97,7 @@ The list page SHALL show every group, newest first, each with its name when it h
 - **THEN** the new group appears without reloading the page
 
 ### Requirement: Restore removes from the list
-Restoring a tab, a group, or all groups SHALL open those tabs in the current window and remove them from the list. Tabs of a kept group SHALL open and stay in the list, in the same group and order.
+Restoring a tab, a group, or all groups SHALL open those tabs in the current window and remove them from the list. A group SHALL also restore into one new window on request, with its tabs in saved order. Tabs of a kept group SHALL open and stay in the list, in the same group and order. A tab that fails to open SHALL stay in the list.
 
 #### Scenario: Restore one tab
 - **GIVEN** a group that is not kept
@@ -134,6 +134,31 @@ Restoring a tab, a group, or all groups SHALL open those tabs in the current win
 - **WHEN** the user restores all groups
 - **THEN** the tabs of both groups open in the current window
 - **AND** only the kept group remains, with all its tabs
+
+#### Scenario: Restore a group in a new window
+- **GIVEN** a group that is not kept, holding A and B
+- **WHEN** the user restores it in a new window
+- **THEN** one new window opens with A and B, in saved order
+- **AND** no tab opens in the current window
+- **AND** the group is removed
+
+#### Scenario: Restore a kept group in a new window
+- **GIVEN** a kept group holding A and B
+- **WHEN** the user restores it in a new window
+- **THEN** one new window opens with A and B, in saved order
+- **AND** the group is still listed, holding A and B
+
+#### Scenario: A tab fails to open in a new window
+- **GIVEN** a group that is not kept, holding A and B, where B cannot open
+- **WHEN** the user restores it in a new window
+- **THEN** a new window opens with A
+- **AND** the group is still listed, holding B
+
+#### Scenario: No tab opens in a new window
+- **GIVEN** a group whose tabs all fail to open
+- **WHEN** the user restores it in a new window
+- **THEN** no window opens
+- **AND** the group is still listed, holding all its tabs
 
 ### Requirement: Delete without restoring
 The user SHALL be able to delete one tab or one group without opening it.

@@ -12,7 +12,7 @@ files the one before it just changed.
 | 3 | add-park-shortcut — done, archived as `2026-12-21-add-park-shortcut` (Alt+Shift+Period) | Faster save | none (`commands` key) |
 | 4 | add-group-names — done, archived as `2026-12-22-add-group-names` | Organize | none |
 | 5 | add-group-lock — done, archived as `2026-12-22-add-group-lock` | Organize | none |
-| 6 | [add-restore-new-window](add-restore-new-window.md) | Organize | none |
+| 6 | add-restore-new-window — done, archived as `2026-12-22-add-restore-new-window` | Organize | none |
 | 7 | [add-list-search](add-list-search.md) | Organize | none |
 | 8 | [add-badge-count](add-badge-count.md) | Organize | none |
 | 9 | [keep-tab-groups](keep-tab-groups.md) | Fidelity | `tabGroups` |
