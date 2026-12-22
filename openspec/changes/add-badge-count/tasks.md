@@ -40,7 +40,7 @@
   - tdd: yes — `watchBadge` ignores settings today
   - red: `npx vitest run src/chrome/badge.test.ts` → `AssertionError: expected '4' to be '' // Object.is equality` (the count showed while turned off)
   - Accept: with `showBadge: false` stored the badge is empty and stays empty after a park and after `onStartup`; writing `showBadge: true` brings back the count; with no settings stored the count shows ("Turn the count off", "Turn the count back on", "On by default")
-- [ ] 4.3 Add `options.html` and `src/options/options.ts` with one checkbox, "Show the number of parked tabs on the toolbar icon", that reads `parkd-settings` and writes it on change; add the page to `vite.config.ts` and `options_ui` with `open_in_tab: false` to `public/manifest.json`; verify with `npm run typecheck`, `npm run package`, and that `dist/manifest.json` names `options.html`
+- [x] 4.3 Add `options.html` and `src/options/options.ts` with one checkbox, "Show the number of parked tabs on the toolbar icon", that reads `parkd-settings` and writes it on change; add the page to `vite.config.ts` and `options_ui` with `open_in_tab: false` to `public/manifest.json`; verify with `npm run typecheck`, `npm run package`, and that `dist/manifest.json` names `options.html`
   - tdd: no — page wiring with no test harness; its behavior is checked in Chrome in 4.5
   - Accept: the page reuses `src/list/list.css`; the manifest adds no permission
 - [ ] 4.4 Say in `README.md` and `store/listing.md` that the count can be turned off in the options, and that `storage` also keeps this setting; verify by reading each against the spec
