@@ -17,11 +17,13 @@
 
 ## 2. Restore and the action
 
-- [ ] 2.1 Make `removeOpened` in `src/chrome/actions.ts` leave a kept group unchanged, and route `restoreTab` through it, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
+- [x] 2.1 Make `removeOpened` in `src/chrome/actions.ts` leave a kept group unchanged, and route `restoreTab` through it, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
   - tdd: yes — restore removes the tabs of every group today
+  - red: `npx vitest run src/chrome/actions.test.ts` → `AssertionError: expected [] to deeply equal [ { id: 'g', createdAt: 1, …(2) } ]` (3 failed: restore removed the kept group's tabs)
   - Accept: restoring a kept group opens A and B and leaves it holding A and B; restoring one of its tabs leaves it whole; restore all opens both groups' tabs and leaves only the kept group; a group that is not kept restores as before ("Restore a kept group", "Restore one tab of a kept group", "Restore all with a kept group", "Restore a group")
-- [ ] 2.2 Add the `setKeep` action to `Action`, `ACTION_TYPES` and `isAction` in `src/chrome/actions.ts`, applied with `setKeep`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
+- [x] 2.2 Add the `setKeep` action to `Action`, `ACTION_TYPES` and `isAction` in `src/chrome/actions.ts`, applied with `setKeep`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
   - tdd: yes — `isAction` rejects the type today
+  - red: `npx vitest run src/chrome/actions.test.ts -t setKeep` → `AssertionError: expected undefined to be true // Object.is equality` (and `isAction` rejecting the type)
   - Accept: the action turns Keep on and off in storage; an action with a non-boolean `keep` or no `groupId` is rejected
 
 ## 3. List page

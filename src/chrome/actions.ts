@@ -7,6 +7,7 @@ import {
   removeGroup,
   removeTab,
   renameGroup,
+  setKeep,
   sortedGroups,
 } from "../core/groups";
 import { parseImport } from "../core/transfer";
@@ -21,6 +22,7 @@ export type Action =
   | { type: "deleteGroup"; groupId: string }
   | { type: "moveTab"; fromGroupId: string; tabId: string; toGroupId: string; toIndex: number }
   | { type: "renameGroup"; groupId: string; name: string }
+  | { type: "setKeep"; groupId: string; keep: boolean }
   | { type: "importText"; text: string }
   | { type: "undo"; token: string };
 
@@ -47,6 +49,7 @@ const ACTION_TYPES = new Set<string>([
   "deleteGroup",
   "moveTab",
   "renameGroup",
+  "setKeep",
   "importText",
   "undo",
 ]);
@@ -58,6 +61,9 @@ export function isAction(value: unknown): value is Action {
   if (action.type === "undo") return typeof action.token === "string";
   if (action.type === "renameGroup") {
     return typeof action.groupId === "string" && typeof action.name === "string";
+  }
+  if (action.type === "setKeep") {
+    return typeof action.groupId === "string" && typeof action.keep === "boolean";
   }
   if (action.type === "moveTab") {
     return (
@@ -190,8 +196,8 @@ async function apply(
     case "restoreTab": {
       const tab = findGroup(state, action.groupId)?.tabs.find((t) => t.id === action.tabId);
       if (!tab) return state;
-      const [opened] = await openTabs([tab], windowId, true);
-      return opened ? removeTab(state, action.groupId, tab.id) : state;
+      const opened = await openTabs([tab], windowId, true);
+      return removeOpened(state, action.groupId, [tab], opened);
     }
     case "restoreGroup": {
       const group = findGroup(state, action.groupId);
@@ -212,6 +218,8 @@ async function apply(
     case "renameGroup":
       // renameGroup cleans the name again: the page is not trusted to have done it.
       return renameGroup(state, action.groupId, action.name);
+    case "setKeep":
+      return setKeep(state, action.groupId, action.keep);
   }
 }
 
@@ -232,12 +240,14 @@ async function openTabs(tabs: ParkedTab[], windowId: number, active: boolean): P
   return opened;
 }
 
+/** Takes the tabs that opened off the list. A kept group stays as it is. */
 function removeOpened(
   state: ParkdState,
   groupId: string,
   tabs: ParkedTab[],
   opened: boolean[],
 ): ParkdState {
+  if (findGroup(state, groupId)?.keep) return state;
   return tabs.reduce(
     (next, tab, i) => (opened[i] ? removeTab(next, groupId, tab.id) : next),
     state,
