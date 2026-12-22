@@ -1,4 +1,11 @@
-import { emptyState, type Group, type ParkdState, type ParkedTab } from "./types";
+import {
+  emptyState,
+  type Deleted,
+  type Group,
+  type ParkdState,
+  type ParkedTab,
+  type UndoRecord,
+} from "./types";
 
 const isString = (value: unknown): value is string => typeof value === "string";
 
@@ -23,4 +30,25 @@ export function loadState(raw: unknown): ParkdState {
   const state = raw as ParkdState;
   if (!state || state.version !== 1 || !Array.isArray(state.groups)) return emptyState();
   return { version: 1, groups: state.groups.filter(isGroup) };
+}
+
+function isDeleted(value: unknown): value is Deleted {
+  const deleted = value as Deleted;
+  if (!deleted) return false;
+  if (deleted.kind === "group") return isGroup(deleted.group);
+  return (
+    deleted.kind === "tab" &&
+    !!deleted.group &&
+    isString(deleted.group.id) &&
+    typeof deleted.group.createdAt === "number" &&
+    Number.isInteger(deleted.index) &&
+    isTab(deleted.tab)
+  );
+}
+
+/** Reads a stored undo record; anything missing or malformed is no record. */
+export function loadUndo(raw: unknown): UndoRecord | undefined {
+  const record = raw as UndoRecord;
+  if (!record || !isString(record.token) || typeof record.expiresAt !== "number") return undefined;
+  return isDeleted(record.deleted) ? record : undefined;
 }

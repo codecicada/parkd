@@ -1,4 +1,4 @@
-import type { Group, ParkdState, TabInfo } from "./types";
+import type { Group, ParkdState, ParkedTab, TabInfo } from "./types";
 
 /** Builds a group from tabs in window order. Tabs without a URL are dropped. */
 export function buildGroup(tabs: TabInfo[], now: number, newId: () => string): Group {
@@ -89,6 +89,38 @@ export function keyboardTarget(
 
 export function removeGroup(state: ParkdState, groupId: string): ParkdState {
   return { ...state, groups: state.groups.filter((group) => group.id !== groupId) };
+}
+
+const listsTab = (state: ParkdState, tabId: string) =>
+  state.groups.some((group) => group.tabs.some((tab) => tab.id === tabId));
+
+/**
+ * Puts a deleted tab back at `index` in its group, clamped to the group's length.
+ * A group that was removed with its last tab comes back with its `id` and `createdAt`.
+ * A tab already listed returns `state` itself.
+ */
+export function reinsertTab(
+  state: ParkdState,
+  group: Pick<Group, "id" | "createdAt">,
+  index: number,
+  tab: ParkedTab,
+): ParkdState {
+  if (listsTab(state, tab.id)) return state;
+  if (!findGroup(state, group.id)) {
+    return addGroup(state, { id: group.id, createdAt: group.createdAt, tabs: [tab] });
+  }
+  const groups = state.groups.map((g) => {
+    if (g.id !== group.id) return g;
+    const tabs = [...g.tabs];
+    tabs.splice(Math.min(Math.max(0, index), tabs.length), 0, tab);
+    return { ...g, tabs };
+  });
+  return { ...state, groups };
+}
+
+/** Puts a deleted group back whole. A group already listed returns `state` itself. */
+export function reinsertGroup(state: ParkdState, group: Group): ParkdState {
+  return findGroup(state, group.id) ? state : addGroup(state, group);
 }
 
 export function clearAll(state: ParkdState): ParkdState {
