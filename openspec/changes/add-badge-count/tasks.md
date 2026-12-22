@@ -43,7 +43,7 @@
 - [x] 4.3 Add `options.html` and `src/options/options.ts` with one checkbox, "Show the number of parked tabs on the toolbar icon", that reads `parkd-settings` and writes it on change; add the page to `vite.config.ts` and `options_ui` with `open_in_tab: false` to `public/manifest.json`; verify with `npm run typecheck`, `npm run package`, and that `dist/manifest.json` names `options.html`
   - tdd: no — page wiring with no test harness; its behavior is checked in Chrome in 4.5
   - Accept: the page reuses `src/list/list.css`; the manifest adds no permission
-- [ ] 4.4 Say in `README.md` and `store/listing.md` that the count can be turned off in the options, and that `storage` also keeps this setting; verify by reading each against the spec
+- [x] 4.4 Say in `README.md`, `store/listing.md` and `PRIVACY.md` that the count can be turned off in the options, and that `storage` also keeps this setting; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each names the option once, and the storage permission line mentions the setting
 - [ ] 4.5 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-badge-count --strict`, then reload `dist/` unpacked in Chrome: open Options from the toolbar icon's menu, untick the box, park a window, restart Chrome, tick it again; verify every command exits 0 and each step matches its scenario

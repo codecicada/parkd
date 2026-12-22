@@ -16,7 +16,8 @@ Get parkd from the
   more tabs first (Shift-click, or Ctrl-click; ⌘-click on a Mac) to park only those.
   **Alt+Shift+Period** (Option+Shift+Period on a Mac) does the same as the click; change or
   set it at `chrome://extensions/shortcuts`.
-- **Count** — the toolbar icon shows how many tabs are parked.
+- **Count** — the toolbar icon shows how many tabs are parked. Turn it off in parkd's
+  **Options** (right-click the icon).
 - **Restore** — reopen one tab, one group, or everything.
 - **New window** — open a group in a new window of its own, apart from the tabs already open.
 - **Filter** — type in the search field (or press `/`) to show only the tabs whose title, URL or
@@ -54,7 +55,7 @@ No account, no cloud sync, no analytics, no ads. Your tabs stay in your browser.
 | Permission | Why |
 |---|---|
 | `tabs` | Read the URL and title of the tabs you park, and close and reopen them. |
-| `storage` | Keep your parked tabs in the browser's local extension storage, and your latest delete in session storage so it can be undone. |
+| `storage` | Keep your parked tabs and your one option in the browser's local extension storage, and your latest delete in session storage so it can be undone. |
 
 No host permissions. parkd never reads page content and never makes a network request.
 See the [privacy policy](PRIVACY.md).
