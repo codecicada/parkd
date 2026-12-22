@@ -17,13 +17,13 @@
   - red: `npx vitest run src/chrome/park.test.ts` → `AssertionError: expected [ 'A', 'B', 'C', 'D' ] to deeply equal [ 'B', 'D' ]`
   - Accept: with B and D of A, B, C, D highlighted, the stored group holds B and D, B and D are closed, A and C stay open, and the list page is shown ("Selected tabs"); a selection of two pinned tabs stores nothing and closes nothing ("Selection with nothing parkable"); the existing parking tests pass unchanged
   - Refactors the owner: the filter in `parkWindow` moves into `tabsToPark` rather than being duplicated
-- [ ] 2.3 Say in the "Save" line of `README.md` and in the toolbar paragraph of `store/listing.md` that selected tabs park on their own; verify by reading both against the spec
+- [x] 2.3 Say in the "Save" line of `README.md` and in the toolbar paragraph of `store/listing.md` that selected tabs park on their own; verify by reading both against the spec
   - tdd: no — documentation
   - Accept: both say two or more selected tabs park alone and anything else parks the window, and nothing more
 
 ## 3. Integration
 
-- [ ] 3.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-park-selected-tabs --strict`; verify every command exits 0
+- [x] 3.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-park-selected-tabs --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
 - [ ] 3.2 Load `dist/` unpacked in Chrome, Ctrl-click two tabs of a window and click the toolbar icon; then click it again with no extra tab selected; verify by eye against the spec scenarios

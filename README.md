@@ -12,7 +12,8 @@ Get parkd from the
 
 ## What it does
 
-- **Save** — one click parks all tabs of the current window as a dated group.
+- **Save** — one click parks all tabs of the current window as a dated group. Select two or
+  more tabs first (Shift-click, or Ctrl-click; ⌘-click on a Mac) to park only those.
 - **Restore** — reopen one tab, one group, or everything.
 - **Reorder** — drag a tab to a new place or another group, or press Alt+Up / Alt+Down.
 - **Undo** — after deleting a tab or a group, press Undo within 5 seconds to put it back.
