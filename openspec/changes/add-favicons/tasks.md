@@ -2,8 +2,9 @@
 
 ## 1. Icon address
 
-- [ ] 1.1 Add `faviconUrl(pageUrl, base)` to a new `src/list/favicon.ts`, with tests in `src/list/favicon.test.ts`; verify with `npx vitest run src/list/favicon.test.ts`
+- [x] 1.1 Add `faviconUrl(pageUrl, base)` to a new `src/list/favicon.ts`, with tests in `src/list/favicon.test.ts`; verify with `npx vitest run src/list/favicon.test.ts`
   - tdd: yes — the module does not exist yet
+  - red: Error: Cannot find module './favicon' imported from src/list/favicon.test.ts
   - Accept: `faviconUrl("https://a.test/x?y=1&z=2", "chrome-extension://id/_favicon/")` gives `chrome-extension://id/_favicon/?pageUrl=https%3A%2F%2Fa.test%2Fx%3Fy%3D1%26z%3D2&size=16`, the page URL kept whole ("Site icon", "No network request")
 
 ## 2. List page
