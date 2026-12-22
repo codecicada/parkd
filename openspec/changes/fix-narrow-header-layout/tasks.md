@@ -30,10 +30,11 @@
   - Verify: the commands' exit codes and the measurement output, recorded here.
   - verified: `npm run typecheck` exit 0; `npm test` 18 files, 248 tests pass; `npm run package` exit 0, `parkd-0.1.0.zip: 16 files`, `dist/list.html` holds `.bar-actions`. Measurement before: overlaps and broken lines at 440px (date on 5 lines over Rename), broken lines at 600px and 700px, none at 960px and 1280px. After: no problem at 440, 600, 700, 960 or 1280px.
   - verified again after merging `origin/main` at `a96e810` (add-favicons): `npm run typecheck` exit 0; `npm test` 19 files, 250 tests pass; `npm run package` exit 0, 16 files; the measurement, with a favicon in each row, reports no problem and no horizontal scroll at any of the five widths, and the same header heights as before the merge.
-- [ ] 3.2 Manual check in Chrome. Load the unpacked `dist/` build, open the list beside DevTools at about 440px wide, then in a wide window.
+- [x] 3.2 Manual check in Chrome. Load the unpacked `dist/` build, open the list beside DevTools at about 440px wide, then in a wide window.
   - tdd: no — needs a person looking at Chrome.
   - Acceptance: the user confirms that at 440px nothing overlaps, the buttons sit on their own line and the date reads on one line, and that the wide layout looks as before.
   - Verify: the user's answer, recorded here.
+  - verified: the user checked the `dist/` build of `6a5470e` (main at `a96e810` merged in) in Chrome, narrow beside DevTools and wide, and answered "It passed".
 
 ## Workflow follow-up
 
