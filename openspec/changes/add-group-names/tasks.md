@@ -17,11 +17,13 @@
 
 ## 2. Text format
 
-- [ ] 2.1 Make `formatExport` in `src/core/transfer.ts` write `# name` as a named group's first line, with tests in `src/core/transfer.test.ts`; verify with `npx vitest run src/core/transfer.test.ts`
+- [x] 2.1 Make `formatExport` in `src/core/transfer.ts` write `# name` as a named group's first line, with tests in `src/core/transfer.test.ts`; verify with `npx vitest run src/core/transfer.test.ts`
   - tdd: yes — export writes no name line today
+  - red: `npx vitest run src/core/transfer.test.ts` → `AssertionError: expected 'https://a.test/ | A\n\nhttps://b.test…' to be '# Trip\nhttps://a.test/ | A\n\nhttps:…' // Object.is equality`
   - Accept: a group named `Trip` with tab A exports as `# Trip` then the A line; an unnamed group exports as before ("Named group export", "Export")
-- [ ] 2.2 Make `parseImport` in `src/core/transfer.ts` read `#` lines as names, end a block on one, and count a name with no tab as skipped; change `ParsedImport.blocks` to `{ name?, tabs }[]` and pass the name to `addGroup` in the `importText` action in `src/chrome/actions.ts`, with tests in `src/core/transfer.test.ts` and `src/chrome/actions.test.ts`; verify with `npx vitest run src/core/transfer.test.ts src/chrome/actions.test.ts`
+- [x] 2.2 Make `parseImport` in `src/core/transfer.ts` read `#` lines as names, end a block on one, and count a name with no tab as skipped; change `ParsedImport.blocks` to `{ name?, tabs }[]` and pass the name to `addGroup` in the `importText` action in `src/chrome/actions.ts`, with tests in `src/core/transfer.test.ts` and `src/chrome/actions.test.ts`; verify with `npx vitest run src/core/transfer.test.ts src/chrome/actions.test.ts`
   - tdd: yes — a `#` line is counted as skipped and names nothing today
+  - red: `npx vitest run src/core/transfer.test.ts src/chrome/actions.test.ts` → `AssertionError: expected [ undefined ] to deeply equal [ 'Trip' ]` (12 failed, including `expected [ Array(1) ] to deeply equal [ { name: 'Trip plans', …(1) } ]`)
   - Accept: `# Trip` then A imports one group named `Trip`; A, `# Work`, B imports an unnamed group with A and a `Work` group with B; `# Trip`, a blank line, A imports one unnamed group and reports one skipped; an export of named groups imports back to the same names ("Named group", "Name line inside a block", "Name line with no tabs")
 
 ## 3. Rename on the list page

@@ -128,6 +128,11 @@ describe("importText", () => {
     expect(openUrls()).toEqual([]);
   });
 
+  it("names a group after its # line", async () => {
+    await runAction({ type: "importText", text: "# Trip\nhttps://a.test/ | A" }, 1);
+    expect((await readState()).groups.map((g) => g.name)).toEqual(["Trip"]);
+  });
+
   it("keeps duplicates", async () => {
     await seed(group("g", 1, ["a"]));
 

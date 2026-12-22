@@ -100,15 +100,16 @@ export function runAction(
 function importText(state: ParkdState, text: string, now: number) {
   const { blocks, skipped } = parseImport(text);
   let next = state;
-  blocks.forEach((tabs, index) => {
+  blocks.forEach(({ name, tabs }, index) => {
     next = addGroup(next, {
       id: crypto.randomUUID(),
       createdAt: now - index,
+      ...(name === undefined ? {} : { name }),
       tabs: tabs.map((tab) => ({ id: crypto.randomUUID(), ...tab })),
     });
   });
   const report: ImportReport = {
-    tabs: blocks.reduce((n, tabs) => n + tabs.length, 0),
+    tabs: blocks.reduce((n, block) => n + block.tabs.length, 0),
     groups: blocks.length,
     skipped,
   };
