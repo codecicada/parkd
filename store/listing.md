@@ -23,7 +23,7 @@ Click the parkd button: the tabs of the current window are parked as one dated g
 From the list you can:
 • Restore one tab, one group, or everything.
 • Drag a tab to a new place or into another group, or move it with Alt+Up / Alt+Down.
-• Remove a tab or a group you no longer need.
+• Remove a tab or a group you no longer need, and undo it within 5 seconds.
 
 Import / export turns your list into plain text, one "URL | title" per line, with a blank line between groups. Copy it out to keep a backup or move to another browser; paste the same text back in to import it. Lists in that common format from other tab savers import too.
 
@@ -68,7 +68,7 @@ parkd saves the open tabs of a window to a local list and restores them later.
 | Permission | Justification |
 |---|---|
 | `tabs` | Reads the URL and title of each tab in the window the user parks, closes those tabs, and opens them again when the user restores them. |
-| `storage` | Keeps the list of parked tabs in `chrome.storage.local` on the user's device so it survives a browser restart. |
+| `storage` | Keeps the list of parked tabs in `chrome.storage.local` on the user's device so it survives a browser restart, and the latest deleted tab or group in `chrome.storage.session` so the user can undo the delete. |
 
 **Remote code**
 
@@ -77,7 +77,8 @@ No, I am not using remote code. All JavaScript ships in the package.
 **Data usage**
 
 parkd handles the URL and title of the tabs a user parks. They stay in local extension
-storage and are never sent off the device. The form asks which data types are
+storage, and the latest deleted tab or group in session storage until the next delete,
+an undo or the browser closing. Nothing is ever sent off the device. The form asks which data types are
 collected; declaring **Web history** is the cautious answer, since parkd keeps a list of
 visited addresses, even though nothing leaves the browser. Leave every other type
 unchecked.

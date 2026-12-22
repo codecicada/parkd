@@ -10,11 +10,15 @@
   <body>
     <header class="bar">
       <h1>parkd</h1>
-      <p class="summary" id="summary"></p>
+      <p class="summary" id="summary" tabindex="-1"></p>
       <a class="nav-link" href="transfer.html">Import / export</a>
       <button type="button" id="restore-all" hidden>Restore all</button>
     </header>
     <main id="groups"></main>
+    <div class="undo" id="undo">
+      <span class="undo-message" role="status"></span>
+      <button type="button" class="undo-button" hidden>Undo</button>
+    </div>
     <script type="module" src="/src/list/list.ts"></script>
   </body>
 </html>

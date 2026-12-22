@@ -62,7 +62,49 @@ body {
 main {
   max-width: 960px;
   margin: 0 auto;
-  padding: 16px 24px 48px;
+  padding: 16px 24px 88px;
+}
+
+.summary:focus {
+  outline: none;
+}
+
+/* Always rendered, so screen readers announce its message; drawn only while it has one. */
+.undo {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 8px 8px 16px;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+}
+
+.undo:not(.shown) {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.undo-button {
+  border: 1px solid var(--bg);
+  background: transparent;
+  color: var(--bg);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-weight: 600;
+}
+
+.undo-button:hover,
+.undo-button:focus-visible {
+  background: var(--bg);
+  color: var(--text);
 }
 
 button {

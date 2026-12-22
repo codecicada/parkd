@@ -15,6 +15,7 @@ Get parkd from the
 - **Save** — one click parks all tabs of the current window as a dated group.
 - **Restore** — reopen one tab, one group, or everything.
 - **Reorder** — drag a tab to a new place or another group, or press Alt+Up / Alt+Down.
+- **Undo** — after deleting a tab or a group, press Undo within 5 seconds to put it back.
 - **Import / export** — plain text in a simple form, so your list is never locked in.
 
 ## Import and export
@@ -42,7 +43,7 @@ No account, no cloud sync, no analytics, no ads. Your tabs stay in your browser.
 | Permission | Why |
 |---|---|
 | `tabs` | Read the URL and title of the tabs you park, and close and reopen them. |
-| `storage` | Keep your parked tabs in the browser's local extension storage. |
+| `storage` | Keep your parked tabs in the browser's local extension storage, and your latest delete in session storage so it can be undone. |
 
 No host permissions. parkd never reads page content and never makes a network request.
 See the [privacy policy](PRIVACY.md).

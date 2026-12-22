@@ -34,18 +34,19 @@
 
 ## 4. Undo bar on the list page
 
-- [ ] 4.1 Add `<div id="undo" role="status" hidden>` with a message and an Undo button to `list.html`, outside `#groups`; give `#summary` `tabindex="-1"`; style the bar in `src/list/list.css`; verify with `npm run build` and by opening `dist/list.html`
+- [x] 4.1 Add `<div id="undo" role="status" hidden>` with a message and an Undo button to `list.html`, outside `#groups`; give `#summary` `tabindex="-1"`; style the bar in `src/list/list.css`; verify with `npm run build` and by opening `dist/list.html`
   - tdd: no — markup and styling
   - Accept: the bar is hidden by default and sits outside `#groups`; it does not cover the last group when shown
-- [ ] 4.2 Add `showUndo(bar, receipt, onUndo)` in a new `src/list/undo-bar.ts`, with jsdom tests and fake timers in `src/list/undo-bar.test.ts`; verify with `npx vitest run src/list/undo-bar.test.ts`
+- [x] 4.2 Add `showUndo(bar, receipt, onUndo)` in a new `src/list/undo-bar.ts`, with jsdom tests and fake timers in `src/list/undo-bar.test.ts`; verify with `npx vitest run src/list/undo-bar.test.ts`
   - tdd: yes — DOM behaviour testable in jsdom
+  - red: `npx vitest run src/list/undo-bar.test.ts` → `Error: Failed to resolve import "./undo-bar" from "src/list/undo-bar.test.ts". Does the file exist?`
   - Accept: shows "Deleted 1 tab" or "Deleted N tabs" and focuses the button ("Delete a tab", "Delete a group"); hides after 5000 ms ("Bar goes away"); a second call restarts the timer with the new receipt; pressing Undo calls `onUndo` with the token and hides the bar; when the bar hides with focus on its button, focus moves to the first `.tab-link`, or to `#summary` when none
-- [ ] 4.3 In `src/list/list.ts`, await the worker's reply for `deleteTab` and `deleteGroup` and call `showUndo` with the receipt; Undo dispatches `{ type: "undo", token }`; verify with `npm run typecheck` and `npm test`
+- [x] 4.3 In `src/list/list.ts`, await the worker's reply for `deleteTab` and `deleteGroup` and call `showUndo` with the receipt; Undo dispatches `{ type: "undo", token }`; verify with `npm run typecheck` and `npm test`
   - tdd: no — page glue with no logic of its own; the logic is tested in 3.x and 4.2, the wiring in 5.2
   - Accept: no other action awaits a reply; a reply of `undefined` shows no bar
-- [ ] 4.4 Add Undo to "What it does" in `README.md` and an `Added` line under the unreleased version in `CHANGELOG.md`; verify by reading both against the spec
+- [x] 4.4 Add Undo to "What it does" in `README.md`, and say in `PRIVACY.md` and `store/listing.md` that the latest delete is kept in `chrome.storage.session` until the next delete, an undo or the browser closing; verify by reading all three against the spec
   - tdd: no — documentation
-  - Accept: both say a delete can be undone for 5 seconds, and nothing more
+  - Accept: README says a delete can be undone for 5 seconds; the privacy policy and the store's `storage` justification and data usage name session storage and when it is cleared; no text claims more. The changelog entry is left to the next version bump, because `v0.1.0` is tagged and the release test requires the newest entry to match the package version
 
 ## 5. Integration
 

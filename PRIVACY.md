@@ -18,6 +18,11 @@ When you park a window, parkd saves, for each tab:
 These are kept in Chrome's local extension storage (`chrome.storage.local`) on your
 device. parkd does not read the content of any page.
 
+When you delete a tab or a group from the list page, parkd keeps that one deletion in
+Chrome's session storage (`chrome.storage.session`) so you can undo it. Session storage is
+held in memory on your device. The deletion stays there until your next delete, until you
+undo it, or until Chrome closes, whichever comes first.
+
 ## What parkd does not do
 
 - It makes no network request. There is no server.
@@ -36,12 +41,14 @@ put that text on your clipboard. Where you paste it is up to you.
 ## Permissions
 
 - `tabs`: read the URL and title of the tabs you park, close them, and reopen them.
-- `storage`: keep your parked tabs in local extension storage.
+- `storage`: keep your parked tabs in local extension storage, and your latest delete in
+  session storage so it can be undone.
 
 ## Deleting your data
 
 Restoring a tab or a group removes it from the list, and so does deleting it from the list
-page. Removing the extension makes Chrome delete everything parkd stored.
+page; a deleted tab or group then stays in session storage only as described above.
+Removing the extension makes Chrome delete everything parkd stored.
 
 ## Changes
 
