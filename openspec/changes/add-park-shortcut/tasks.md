@@ -9,13 +9,13 @@
 - [x] 1.2 Add `"commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+P" } } }` to `public/manifest.json`; verify with `npx vitest run test/manifest.test.ts` and `npm run build`
   - tdd: no — the test from 1.1 is its red
   - Accept: the manifest test passes; `dist/manifest.json` carries the command; `permissions` is unchanged
-- [ ] 1.3 Name the shortcut in the "Save" line of `README.md` and in the toolbar paragraph of `store/listing.md`, with `chrome://extensions/shortcuts` as the place to change or set it; verify by reading both against the spec
+- [x] 1.3 Name the shortcut in the "Save" line of `README.md` and in the toolbar paragraph of `store/listing.md`, with `chrome://extensions/shortcuts` as the place to change or set it; verify by reading both against the spec
   - tdd: no — documentation
   - Accept: both say Alt+Shift+P parks like a click and where to change it, and nothing more
 
 ## 2. Integration
 
-- [ ] 2.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-park-shortcut --strict`; verify every command exits 0
+- [x] 2.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-park-shortcut --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
 - [ ] 2.2 Reload `dist/` unpacked in Chrome, open `chrome://extensions/shortcuts`, then press Alt+Shift+P in a window, and again with two tabs selected; verify by eye against the spec scenarios
