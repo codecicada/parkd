@@ -32,7 +32,7 @@
   - tdd: yes — there is no Keep button today
   - red: `npx vitest run src/list/render.test.ts` → `TypeError: Cannot read properties of undefined (reading 'getAttribute')` (3 failed: no Keep button)
   - Accept: a kept group's Keep button has `aria-pressed="true"` and dispatches `{ type: "setKeep", groupId, keep: false }`; an unkept one has `aria-pressed="false"` and dispatches `keep: true`; header buttons read Rename, Keep, Restore, Delete ("Turn Keep on", "Turn Keep off")
-- [ ] 3.2 Describe Keep in `README.md` and `store/listing.md`; verify by reading each against the spec
+- [x] 3.2 Describe Keep in `README.md` and `store/listing.md`; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each says a kept group stays in the list after restore, and nothing more
 

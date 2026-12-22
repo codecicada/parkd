@@ -18,6 +18,7 @@ Get parkd from the
   set it at `chrome://extensions/shortcuts`.
 - **Restore** — reopen one tab, one group, or everything.
 - **Rename** — give a group a name, shown before its date; empty the name to clear it.
+- **Keep** — a kept group stays in the list after you restore it, for tabs you open often.
 - **Reorder** — drag a tab to a new place or another group, or press Alt+Up / Alt+Down.
 - **Undo** — after deleting a tab or a group, press Undo within 5 seconds to put it back.
 - **Import / export** — plain text in a simple form, so your list is never locked in.
