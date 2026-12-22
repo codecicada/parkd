@@ -1,4 +1,4 @@
-import { keyboardTarget, sortedGroups, type Direction } from "../core/groups";
+import { keyboardTarget, NAME_MAX, sortedGroups, type Direction } from "../core/groups";
 import type { Action } from "../chrome/actions";
 import type { Group, ParkdState } from "../core/types";
 
@@ -92,18 +92,61 @@ function acceptDrops(list: HTMLUListElement, group: Group, dispatch: Dispatch) {
   });
 }
 
+/**
+ * Swaps the group's title for a text box holding its name. Enter saves, even an empty
+ * name, which clears it; Escape and leaving the box put the title back unsaved.
+ */
+function editName(group: Group, heading: HTMLElement, rename: HTMLButtonElement, dispatch: Dispatch) {
+  const input = el("input", "group-rename");
+  input.type = "text";
+  input.maxLength = NAME_MAX;
+  input.value = group.name ?? "";
+  input.setAttribute("aria-label", "Group name");
+
+  let open = true;
+  const close = (refocus: boolean) => {
+    if (!open) return;
+    open = false;
+    input.replaceWith(heading);
+    if (refocus) rename.focus();
+  };
+
+  input.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const name = input.value;
+      close(true);
+      dispatch({ type: "renameGroup", groupId: group.id, name });
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      close(true);
+    }
+  });
+  input.addEventListener("blur", () => close(false));
+
+  heading.replaceWith(input);
+  input.focus();
+  input.select();
+}
+
 function renderGroup(group: Group, groups: Group[], dispatch: Dispatch): HTMLElement {
   const section = el("section", "group");
 
   const head = el("div", "group-head");
   const heading = el("h2", "group-title");
+  if (group.name !== undefined) heading.append(el("span", "group-name", group.name));
   heading.append(
     el("time", "group-date", dateFormat.format(group.createdAt)),
     el("span", "group-count", plural(group.tabs.length, "tab")),
   );
   heading.querySelector("time")!.dateTime = new Date(group.createdAt).toISOString();
+  const rename = button("Rename", "action subtle rename", "Name this group", () =>
+    editName(group, heading, rename, dispatch),
+  );
   head.append(
     heading,
+    rename,
     button("Restore", "action", "Open these tabs and remove the group", () =>
       dispatch({ type: "restoreGroup", groupId: group.id }),
     ),

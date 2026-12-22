@@ -22,10 +22,11 @@ Click the parkd button: the tabs of the current window are parked as one dated g
 
 From the list you can:
 • Restore one tab, one group, or everything.
+• Rename a group so a long list is easy to scan.
 • Drag a tab to a new place or into another group, or move it with Alt+Up / Alt+Down.
 • Remove a tab or a group you no longer need, and undo it within 5 seconds.
 
-Import / export turns your list into plain text, one "URL | title" per line, with a blank line between groups. Copy it out to keep a backup or move to another browser; paste the same text back in to import it. Lists in that common format from other tab savers import too.
+Import / export turns your list into plain text, one "URL | title" per line, with a blank line between groups and a "# name" line first for a named group. Copy it out to keep a backup or move to another browser; paste the same text back in to import it. Lists in that common format from other tab savers import too.
 
 parkd stays small on purpose:
 • No account, no sync, no analytics, no ads.

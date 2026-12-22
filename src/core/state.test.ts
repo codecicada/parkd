@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadState } from "./state";
+import { loadState, loadUndo } from "./state";
 
 describe("loadState", () => {
   it("returns an empty list for missing data", () => {
@@ -15,5 +15,35 @@ describe("loadState", () => {
     const good = { id: "g", createdAt: 1, tabs: [{ id: "t", url: "https://a.test/", title: "A" }] };
     const bad = { id: "b", createdAt: "yesterday", tabs: [] };
     expect(loadState({ version: 1, groups: [good, bad] })).toEqual({ version: 1, groups: [good] });
+  });
+
+  it("keeps a string name and drops any other name without dropping the group", () => {
+    const tabs = [{ id: "t", url: "https://a.test/", title: "A" }];
+    const named = { id: "n", createdAt: 1, name: "Trip", tabs };
+    const odd = { id: "o", createdAt: 2, name: 7, tabs };
+    const plain = { id: "p", createdAt: 3, tabs };
+    const { groups } = loadState({ version: 1, groups: [named, odd, plain] });
+    expect(groups).toEqual([named, { id: "o", createdAt: 2, tabs }, plain]);
+    expect("name" in groups[1]!).toBe(false);
+  });
+});
+
+describe("loadUndo", () => {
+  const tab = { id: "t", url: "https://a.test/", title: "A" };
+  const record = (group: Record<string, unknown>) => ({
+    token: "k",
+    expiresAt: 1,
+    deleted: { kind: "tab", group, index: 0, tab },
+  });
+
+  it("keeps a tab record with or without the group's name", () => {
+    expect(loadUndo(record({ id: "g", createdAt: 1, name: "Trip" }))).toEqual(
+      record({ id: "g", createdAt: 1, name: "Trip" }),
+    );
+    expect(loadUndo(record({ id: "g", createdAt: 1 }))).toEqual(record({ id: "g", createdAt: 1 }));
+  });
+
+  it("rejects a tab record whose group name is not a string", () => {
+    expect(loadUndo(record({ id: "g", createdAt: 1, name: 7 }))).toBeUndefined();
   });
 });

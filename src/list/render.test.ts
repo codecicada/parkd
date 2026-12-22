@@ -36,6 +36,15 @@ describe("render", () => {
     expect(restoreAll.hidden).toBe(false);
   });
 
+  it("shows a group's name before its date and count", () => {
+    show({ ...group("g", 1000, ["a"]), name: "Trip" }, group("plain", 2000, ["b"]));
+
+    const [plain, named] = [...container.querySelectorAll(".group-title")];
+    expect([...named!.children].map((n) => n.className)).toEqual(["group-name", "group-date", "group-count"]);
+    expect(named!.querySelector(".group-name")!.textContent).toBe("Trip");
+    expect([...plain!.children].map((n) => n.className)).toEqual(["group-date", "group-count"]);
+  });
+
   it("says nothing is parked when the list is empty", () => {
     show();
 
@@ -78,7 +87,8 @@ describe("render", () => {
   it("wires group and tab buttons to their actions", () => {
     show(group("g", 1, ["a"]));
 
-    const [restore, del] = container.querySelectorAll<HTMLButtonElement>(".group-head button");
+    const [rename, restore, del] = container.querySelectorAll<HTMLButtonElement>(".group-head button");
+    expect(rename!.textContent).toBe("Rename");
     restore!.click();
     del!.click();
     container.querySelector<HTMLButtonElement>(".remove")!.click();
@@ -225,5 +235,79 @@ describe("reordering", () => {
 
     expect(document.activeElement).toBe(link("b"));
     container.remove();
+  });
+});
+
+describe("rename", () => {
+  const renameButton = () =>
+    [...container.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "Rename")!;
+  const openBox = () => {
+    renameButton().click();
+    return container.querySelector<HTMLInputElement>("input.group-rename")!;
+  };
+  const key = (input: HTMLInputElement, name: string) =>
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
+
+  beforeEach(() => document.body.append(container));
+
+  it("opens a box in place of the title, holding the current name", () => {
+    show({ ...group("g", 1, ["a"]), name: "Trip" });
+
+    const input = openBox();
+    expect(input.value).toBe("Trip");
+    expect(input.maxLength).toBe(100);
+    expect(input.getAttribute("aria-label")).toBe("Group name");
+    expect(document.activeElement).toBe(input);
+    expect(container.querySelector(".group-title")).toBeNull();
+  });
+
+  it("starts empty for a group with no name", () => {
+    show(group("g", 1, ["a"]));
+    expect(openBox().value).toBe("");
+  });
+
+  it("saves the typed name on Enter", () => {
+    show(group("g", 1, ["a"]));
+
+    const input = openBox();
+    input.value = "Trip";
+    key(input, "Enter");
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "renameGroup", groupId: "g", name: "Trip" });
+    expect(dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves an empty box as an empty name, which clears it", () => {
+    show({ ...group("g", 1, ["a"]), name: "Trip" });
+
+    const input = openBox();
+    input.value = "";
+    key(input, "Enter");
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "renameGroup", groupId: "g", name: "" });
+  });
+
+  it("cancels on Escape and gives focus back to Rename", () => {
+    show({ ...group("g", 1, ["a"]), name: "Trip" });
+
+    const input = openBox();
+    input.value = "Work";
+    key(input, "Escape");
+
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(container.querySelector("input.group-rename")).toBeNull();
+    expect(container.querySelector(".group-name")!.textContent).toBe("Trip");
+    expect(document.activeElement).toBe(renameButton());
+  });
+
+  it("cancels when the box loses focus", () => {
+    show(group("g", 1, ["a"]));
+
+    const input = openBox();
+    input.value = "Half";
+    input.blur();
+
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(container.querySelector(".group-title")).not.toBeNull();
   });
 });

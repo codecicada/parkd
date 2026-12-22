@@ -25,11 +25,18 @@ function isGroup(value: unknown): value is Group {
   );
 }
 
+/** A group's name is kept only when it is a string; the group stays either way. */
+function withValidName(group: Group): Group {
+  if (group.name === undefined || isString(group.name)) return group;
+  const { name: _dropped, ...rest } = group;
+  return rest;
+}
+
 /** Reads stored data; anything missing or malformed becomes an empty list. */
 export function loadState(raw: unknown): ParkdState {
   const state = raw as ParkdState;
   if (!state || state.version !== 1 || !Array.isArray(state.groups)) return emptyState();
-  return { version: 1, groups: state.groups.filter(isGroup) };
+  return { version: 1, groups: state.groups.filter(isGroup).map(withValidName) };
 }
 
 function isDeleted(value: unknown): value is Deleted {
@@ -41,6 +48,7 @@ function isDeleted(value: unknown): value is Deleted {
     !!deleted.group &&
     isString(deleted.group.id) &&
     typeof deleted.group.createdAt === "number" &&
+    (deleted.group.name === undefined || isString(deleted.group.name)) &&
     Number.isInteger(deleted.index) &&
     isTab(deleted.tab)
   );
