@@ -287,6 +287,15 @@ describe("undo", () => {
     expect((await readState()).groups).toEqual([group("g", 5, ["a"])]);
   });
 
+  it("brings back a named group deleted with its last tab, named", async () => {
+    await seed({ ...group("g", 5, ["a"]), name: "Trip" });
+    const token = await del({ type: "deleteTab", groupId: "g", tabId: "a" });
+
+    await undo(token);
+
+    expect((await readState()).groups).toEqual([{ ...group("g", 5, ["a"]), name: "Trip" }]);
+  });
+
   it("keeps changes made since the delete", async () => {
     await seed(group("g", 1, ["a", "b"]));
     const token = await del({ type: "deleteTab", groupId: "g", tabId: "a" });

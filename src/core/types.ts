@@ -8,6 +8,8 @@ export interface Group {
   id: string;
   /** Epoch milliseconds of the save. */
   createdAt: number;
+  /** Set by the user; a group with no name has no key. */
+  name?: string;
   tabs: ParkedTab[];
 }
 
@@ -18,7 +20,7 @@ export interface ParkdState {
 
 /** What one delete removed: a tab with where it sat, or a whole group. */
 export type Deleted =
-  | { kind: "tab"; group: Pick<Group, "id" | "createdAt">; index: number; tab: ParkedTab }
+  | { kind: "tab"; group: Pick<Group, "id" | "createdAt" | "name">; index: number; tab: ParkedTab }
   | { kind: "group"; group: Group };
 
 /** The latest delete, kept so it can be undone until `expiresAt` (epoch ms). */

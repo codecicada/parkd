@@ -3,12 +3,14 @@ import {
   addGroup,
   buildGroup,
   clearAll,
+  cleanName,
   keyboardTarget,
   moveTab,
   removeGroup,
   reinsertGroup,
   reinsertTab,
   removeTab,
+  renameGroup,
   sortedGroups,
 } from "./groups";
 import { emptyState, type Group, type ParkdState } from "./types";
@@ -183,6 +185,11 @@ describe("reinsertTab", () => {
     expect(next.groups[1]!.createdAt).toBe(3);
   });
 
+  it("brings back a removed group with its name", () => {
+    const next = reinsertTab(emptyState(), { id: "g", createdAt: 3, name: "Trip" }, 0, tab("a"));
+    expect(next.groups[0]!.name).toBe("Trip");
+  });
+
   it("leaves other groups untouched", () => {
     const other = group("other", 5, ["x"]);
     const state = stateOf(other, group("g", 1, ["a"]));
@@ -206,5 +213,43 @@ describe("reinsertGroup", () => {
   it("returns the same state when the group is already listed", () => {
     const state = stateOf(group("g", 1, ["a"]));
     expect(reinsertGroup(state, group("g", 1, ["a"]))).toBe(state);
+  });
+});
+
+describe("cleanName", () => {
+  it("trims and turns each run of whitespace into one space", () => {
+    expect(cleanName("  Trip   plans  ")).toBe("Trip plans");
+    expect(cleanName("Trip\n\tplans")).toBe("Trip plans");
+  });
+
+  it("keeps the first 100 characters", () => {
+    expect(cleanName("a".repeat(150))).toBe("a".repeat(100));
+  });
+
+  it("drops a surrogate half left by the cut", () => {
+    expect(cleanName("a".repeat(99) + "\u{1F600}")).toBe("a".repeat(99));
+  });
+
+  it("returns undefined for an empty or blank name", () => {
+    expect(cleanName("")).toBeUndefined();
+    expect(cleanName("   ")).toBeUndefined();
+  });
+});
+
+describe("renameGroup", () => {
+  const state: ParkdState = { version: 1, groups: [group("g1", 1, ["a"])] };
+
+  it("names a group with the cleaned name", () => {
+    expect(renameGroup(state, "g1", "  Trip  ").groups[0]!.name).toBe("Trip");
+  });
+
+  it("clears a name and leaves no name key", () => {
+    const named = renameGroup(state, "g1", "Trip");
+    const cleared = renameGroup(named, "g1", "  ");
+    expect("name" in cleared.groups[0]!).toBe(false);
+  });
+
+  it("returns the state itself for an unknown group", () => {
+    expect(renameGroup(state, "nope", "Trip")).toBe(state);
   });
 });

@@ -87,6 +87,32 @@ export function keyboardTarget(
   return below && { toGroupId: below.id, toIndex: 0 };
 }
 
+/** Longest group name, in UTF-16 code units like an input's `maxlength`. */
+export const NAME_MAX = 100;
+
+/**
+ * Trims a group name, turns each run of whitespace into one space and keeps the first
+ * `NAME_MAX` code units, without a surrogate half at the cut. Blank gives `undefined`.
+ */
+export function cleanName(text: string): string | undefined {
+  let name = text.replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
+  if (/[\uD800-\uDBFF]$/.test(name)) name = name.slice(0, -1);
+  name = name.trim();
+  return name === "" ? undefined : name;
+}
+
+/** Sets a group's cleaned name, or removes it when blank. An unknown id returns `state` itself. */
+export function renameGroup(state: ParkdState, groupId: string, text: string): ParkdState {
+  if (!findGroup(state, groupId)) return state;
+  const name = cleanName(text);
+  const groups = state.groups.map((group) => {
+    if (group.id !== groupId) return group;
+    const { name: _old, ...rest } = group;
+    return name === undefined ? rest : { ...rest, name };
+  });
+  return { ...state, groups };
+}
+
 export function removeGroup(state: ParkdState, groupId: string): ParkdState {
   return { ...state, groups: state.groups.filter((group) => group.id !== groupId) };
 }
@@ -96,18 +122,19 @@ const listsTab = (state: ParkdState, tabId: string) =>
 
 /**
  * Puts a deleted tab back at `index` in its group, clamped to the group's length.
- * A group that was removed with its last tab comes back with its `id` and `createdAt`.
+ * A group that was removed with its last tab comes back with its `id`, `createdAt` and `name`.
  * A tab already listed returns `state` itself.
  */
 export function reinsertTab(
   state: ParkdState,
-  group: Pick<Group, "id" | "createdAt">,
+  group: Pick<Group, "id" | "createdAt" | "name">,
   index: number,
   tab: ParkedTab,
 ): ParkdState {
   if (listsTab(state, tab.id)) return state;
   if (!findGroup(state, group.id)) {
-    return addGroup(state, { id: group.id, createdAt: group.createdAt, tabs: [tab] });
+    const { id, createdAt, name } = group;
+    return addGroup(state, { id, createdAt, ...(name === undefined ? {} : { name }), tabs: [tab] });
   }
   const groups = state.groups.map((g) => {
     if (g.id !== group.id) return g;

@@ -2,14 +2,17 @@
 
 ## 1. Core
 
-- [ ] 1.1 Add `cleanName(text)` and `renameGroup(state, groupId, name)` to `src/core/groups.ts`, and `name?: string` to `Group` in `src/core/types.ts`, with tests in `src/core/groups.test.ts`; verify with `npx vitest run src/core/groups.test.ts`
+- [x] 1.1 Add `cleanName(text)` and `renameGroup(state, groupId, name)` to `src/core/groups.ts`, and `name?: string` to `Group` in `src/core/types.ts`, with tests in `src/core/groups.test.ts`; verify with `npx vitest run src/core/groups.test.ts`
   - tdd: yes — neither function exists yet, so the tests fail first
+  - red: `npx vitest run src/core/groups.test.ts` → `TypeError: cleanName is not a function`
   - Accept: `  Trip   plans  ` cleans to `Trip plans`; 150 characters clean to the first 100; empty or blank input clears the name and leaves no `name` key; an unknown group id leaves the state unchanged ("Whitespace in a name", "Long name", "Clear a name")
-- [ ] 1.2 Make `loadState` in `src/core/state.ts` keep a string `name` and drop a non-string one without dropping its group, with tests in `src/core/state.test.ts`; verify with `npx vitest run src/core/state.test.ts`
+- [x] 1.2 Make `loadState` in `src/core/state.ts` keep a string `name` and drop a non-string one without dropping its group, with tests in `src/core/state.test.ts`; verify with `npx vitest run src/core/state.test.ts`
   - tdd: yes — `isGroup` ignores `name` today, so a number `name` survives and the test fails
+  - red: `npx vitest run src/core/state.test.ts` → `AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]` (the `name: 7` group kept its name)
   - Accept: a stored group with `name: "Trip"` loads named; one with `name: 7` loads with no name; a group with no `name` loads unchanged
-- [ ] 1.3 Widen the tab undo record's group to include `name` in `src/core/types.ts`, pass it through `reinsertTab` in `src/core/groups.ts`, accept it in `loadUndo` in `src/core/state.ts`, and record it in `deleteWithUndo` in `src/chrome/actions.ts`, with tests in `src/core/groups.test.ts`, `src/core/state.test.ts` and `src/chrome/actions.test.ts`; verify with `npx vitest run src/core src/chrome/actions.test.ts`
+- [x] 1.3 Widen the tab undo record's group to include `name` in `src/core/types.ts`, pass it through `reinsertTab` in `src/core/groups.ts`, accept it in `loadUndo` in `src/core/state.ts`, and record it in `deleteWithUndo` in `src/chrome/actions.ts`, with tests in `src/core/groups.test.ts`, `src/core/state.test.ts` and `src/chrome/actions.test.ts`; verify with `npx vitest run src/core src/chrome/actions.test.ts`
   - tdd: yes — `reinsertTab` rebuilds the group without a name today
+  - red: `npx vitest run src/core src/chrome/actions.test.ts` → `AssertionError: expected undefined to be 'Trip' // Object.is equality` (and the undo action test, and `loadUndo` accepting `name: 7`)
   - Accept: deleting the only tab of a group named `Trip` and undoing brings back the group named `Trip`; an undo record with no `name` still loads ("Undo keeps the name")
 
 ## 2. Text format

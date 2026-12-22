@@ -163,7 +163,11 @@ function findDeleted(
   if (index < 0) return undefined;
   return {
     kind: "tab",
-    group: { id: group.id, createdAt: group.createdAt },
+    group: {
+      id: group.id,
+      createdAt: group.createdAt,
+      ...(group.name === undefined ? {} : { name: group.name }),
+    },
     index,
     tab: group.tabs[index]!,
   };
