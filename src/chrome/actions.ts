@@ -1,7 +1,16 @@
-import { addGroup, findGroup, moveTab, removeGroup, removeTab, sortedGroups } from "../core/groups";
+import {
+  addGroup,
+  findGroup,
+  moveTab,
+  reinsertGroup,
+  reinsertTab,
+  removeGroup,
+  removeTab,
+  sortedGroups,
+} from "../core/groups";
 import { parseImport } from "../core/transfer";
-import type { ParkdState, ParkedTab } from "../core/types";
-import { readState, serialize, writeState } from "./store";
+import type { Deleted, ParkdState, ParkedTab } from "../core/types";
+import { clearUndo, readState, readUndo, serialize, writeState, writeUndo } from "./store";
 
 export type Action =
   | { type: "restoreTab"; groupId: string; tabId: string }
@@ -10,13 +19,23 @@ export type Action =
   | { type: "deleteTab"; groupId: string; tabId: string }
   | { type: "deleteGroup"; groupId: string }
   | { type: "moveTab"; fromGroupId: string; tabId: string; toGroupId: string; toIndex: number }
-  | { type: "importText"; text: string };
+  | { type: "importText"; text: string }
+  | { type: "undo"; token: string };
 
 export interface ImportReport {
   tabs: number;
   groups: number;
   skipped: number;
 }
+
+/** Reply to a delete that removed something: what the list page needs to offer Undo. */
+export interface DeleteReceipt {
+  token: string;
+  count: number;
+}
+
+/** The list page shows Undo for 5 s; the extra second covers the message on its way back. */
+export const UNDO_WINDOW_MS = 6000;
 
 const ACTION_TYPES = new Set<string>([
   "restoreTab",
@@ -26,12 +45,14 @@ const ACTION_TYPES = new Set<string>([
   "deleteGroup",
   "moveTab",
   "importText",
+  "undo",
 ]);
 
 export function isAction(value: unknown): value is Action {
   if (!value || !ACTION_TYPES.has((value as Action).type)) return false;
   const action = value as Action;
   if (action.type === "importText") return typeof action.text === "string";
+  if (action.type === "undo") return typeof action.token === "string";
   if (action.type === "moveTab") {
     return (
       [action.fromGroupId, action.tabId, action.toGroupId].every((id) => typeof id === "string") &&
@@ -44,19 +65,27 @@ export function isAction(value: unknown): value is Action {
 
 /**
  * Applies one action from an extension page. `windowId` is the window that page is in.
- * Resolves to the import report for `importText`, and to nothing otherwise.
+ * Resolves to the import report for `importText`, to a receipt for a delete that removed
+ * something, and to nothing otherwise.
  */
 export function runAction(
   action: Action,
   windowId: number,
   now = Date.now(),
-): Promise<ImportReport | undefined> {
+): Promise<ImportReport | DeleteReceipt | undefined> {
   return serialize(async () => {
     const state = await readState();
     if (action.type === "importText") {
       const { next, report } = importText(state, action.text, now);
       if (next !== state) await writeState(next);
       return report;
+    }
+    if (action.type === "deleteTab" || action.type === "deleteGroup") {
+      return deleteWithUndo(state, action, now);
+    }
+    if (action.type === "undo") {
+      await undoDelete(state, action.token, now);
+      return undefined;
     }
     const next = await apply(state, action, windowId);
     if (next !== state) await writeState(next);
@@ -86,9 +115,63 @@ function importText(state: ParkdState, text: string, now: number) {
   return { next, report };
 }
 
+/**
+ * Deletes a tab or a group and keeps it as the one undo record, replacing any older one.
+ * A delete that finds nothing writes nothing and keeps the older record.
+ */
+async function deleteWithUndo(
+  state: ParkdState,
+  action: Extract<Action, { type: "deleteTab" | "deleteGroup" }>,
+  now: number,
+): Promise<DeleteReceipt | undefined> {
+  const deleted = findDeleted(state, action);
+  if (!deleted) return undefined;
+  await writeState(
+    action.type === "deleteTab"
+      ? removeTab(state, action.groupId, action.tabId)
+      : removeGroup(state, action.groupId),
+  );
+  const token = crypto.randomUUID();
+  await writeUndo({ token, expiresAt: now + UNDO_WINDOW_MS, deleted });
+  return { token, count: deleted.kind === "tab" ? 1 : deleted.group.tabs.length };
+}
+
+/**
+ * Puts back what the latest delete removed, when `token` names it and its window is open.
+ * Any other undo changes nothing.
+ */
+async function undoDelete(state: ParkdState, token: string, now: number): Promise<void> {
+  const record = await readUndo();
+  if (!record || record.token !== token || now > record.expiresAt) return;
+  const { deleted } = record;
+  const next =
+    deleted.kind === "tab"
+      ? reinsertTab(state, deleted.group, deleted.index, deleted.tab)
+      : reinsertGroup(state, deleted.group);
+  if (next !== state) await writeState(next);
+  await clearUndo();
+}
+
+function findDeleted(
+  state: ParkdState,
+  action: Extract<Action, { type: "deleteTab" | "deleteGroup" }>,
+): Deleted | undefined {
+  const group = findGroup(state, action.groupId);
+  if (!group) return undefined;
+  if (action.type === "deleteGroup") return { kind: "group", group };
+  const index = group.tabs.findIndex((tab) => tab.id === action.tabId);
+  if (index < 0) return undefined;
+  return {
+    kind: "tab",
+    group: { id: group.id, createdAt: group.createdAt },
+    index,
+    tab: group.tabs[index]!,
+  };
+}
+
 async function apply(
   state: ParkdState,
-  action: Exclude<Action, { type: "importText" }>,
+  action: Exclude<Action, { type: "importText" | "deleteTab" | "deleteGroup" | "undo" }>,
   windowId: number,
 ): Promise<ParkdState> {
   switch (action.type) {
@@ -112,10 +195,6 @@ async function apply(
       }
       return next;
     }
-    case "deleteTab":
-      return removeTab(state, action.groupId, action.tabId);
-    case "deleteGroup":
-      return removeGroup(state, action.groupId);
     case "moveTab":
       return moveTab(state, action.fromGroupId, action.tabId, action.toGroupId, action.toIndex);
   }

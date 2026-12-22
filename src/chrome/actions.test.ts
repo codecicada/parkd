@@ -3,7 +3,7 @@ import { installFakeChrome, type FakeChrome } from "../../test/fake-chrome";
 import type { Group, ParkdState } from "../core/types";
 import { sortedGroups } from "../core/groups";
 import { isAction, runAction } from "./actions";
-import { readState, writeState } from "./store";
+import { readState, readUndo, writeState } from "./store";
 
 let fake: FakeChrome;
 
@@ -201,3 +201,149 @@ describe("moveTab", () => {
     expect(isAction({ ...ok, toIndex: "0" })).toBe(false);
   });
 });
+
+describe("delete receipt", () => {
+  it("replies with a token and a count of 1 for a tab", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+
+    const receipt = await runAction({ type: "deleteTab", groupId: "g", tabId: "b" }, 1, 1000);
+
+    expect(receipt).toEqual({ token: expect.any(String), count: 1 });
+    expect(await readUndo()).toEqual({
+      token: (receipt as { token: string }).token,
+      expiresAt: 7000,
+      deleted: { kind: "tab", group: { id: "g", createdAt: 1 }, index: 1, tab: group("g", 1, ["b"]).tabs[0] },
+    });
+  });
+
+  it("counts the tabs of a deleted group", async () => {
+    await seed(group("g", 1, ["a", "b", "c"]));
+
+    const receipt = await runAction({ type: "deleteGroup", groupId: "g" }, 1, 1000);
+
+    expect(receipt).toMatchObject({ count: 3 });
+    expect((await readUndo())?.deleted).toEqual({ kind: "group", group: group("g", 1, ["a", "b", "c"]) });
+  });
+
+  it("replies nothing and keeps the record when nothing was deleted", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+    await runAction({ type: "deleteTab", groupId: "g", tabId: "a" }, 1);
+    const before = await readUndo();
+
+    expect(await runAction({ type: "deleteTab", groupId: "g", tabId: "zz" }, 1)).toBeUndefined();
+    expect(await runAction({ type: "deleteGroup", groupId: "zz" }, 1)).toBeUndefined();
+    expect(await readUndo()).toEqual(before);
+  });
+
+  it("replaces the record with a newer delete", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+    await runAction({ type: "deleteTab", groupId: "g", tabId: "a" }, 1);
+
+    const second = await runAction({ type: "deleteTab", groupId: "g", tabId: "b" }, 1);
+
+    const record = await readUndo();
+    expect(record?.token).toBe((second as { token: string }).token);
+    expect(record?.deleted).toMatchObject({ kind: "tab", tab: { id: "b" } });
+  });
+});
+
+describe("undo", () => {
+  const del = async (action: Parameters<typeof runAction>[0], now = 1000) =>
+    ((await runAction(action, 1, now)) as { token: string }).token;
+  const undo = (token: string, now = 2000) => runAction({ type: "undo", token }, 1, now);
+
+  it("puts a deleted tab back in its place and clears the record", async () => {
+    await seed(group("g", 1, ["a", "b", "c"]));
+    const token = await del({ type: "deleteTab", groupId: "g", tabId: "b" });
+
+    await undo(token);
+
+    expect(await parked()).toEqual(["g:a,b,c"]);
+    expect(await readUndo()).toBeUndefined();
+    expect(openUrls()).toEqual([]);
+  });
+
+  it("puts a deleted group back with its tabs and save date", async () => {
+    await seed(group("new", 3, ["c"]), group("mid", 2, ["b"]), group("old", 1, ["a"]));
+    const token = await del({ type: "deleteGroup", groupId: "mid" });
+
+    await undo(token);
+
+    const groups = sortedGroups(await readState());
+    expect(groups.map((g) => `${g.id}@${g.createdAt}:${g.tabs.map((t) => t.id)}`)).toEqual([
+      "new@3:c",
+      "mid@2:b",
+      "old@1:a",
+    ]);
+  });
+
+  it("brings back a group deleted with its last tab", async () => {
+    await seed(group("g", 5, ["a"]));
+    const token = await del({ type: "deleteTab", groupId: "g", tabId: "a" });
+    expect(await parked()).toEqual([]);
+
+    await undo(token);
+
+    expect((await readState()).groups).toEqual([group("g", 5, ["a"])]);
+  });
+
+  it("keeps changes made since the delete", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+    const token = await del({ type: "deleteTab", groupId: "g", tabId: "a" });
+    await runAction({ type: "importText", text: "https://new.test/" }, 1);
+
+    await undo(token);
+
+    const state = await readState();
+    expect(state.groups).toHaveLength(2);
+    expect(findTab(state, "a")).toBe("g");
+  });
+
+  it("changes nothing for a token that is not the latest", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+    const first = await del({ type: "deleteTab", groupId: "g", tabId: "a" });
+    await del({ type: "deleteTab", groupId: "g", tabId: "b" });
+
+    await undo(first);
+
+    expect(await parked()).toEqual([]);
+    expect(await readUndo()).toBeDefined();
+  });
+
+  it("changes nothing after the undo window", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+    const token = await del({ type: "deleteTab", groupId: "g", tabId: "a" }, 1000);
+
+    await undo(token, 1000 + 6001);
+
+    expect(await parked()).toEqual(["g:b"]);
+  });
+
+  it("still undoes at the last moment of the window", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+    const token = await del({ type: "deleteTab", groupId: "g", tabId: "a" }, 1000);
+
+    await undo(token, 1000 + 6000);
+
+    expect(await parked()).toEqual(["g:a,b"]);
+  });
+
+  it("lists the tab once when the same undo arrives twice", async () => {
+    await seed(group("g", 1, ["a", "b"]));
+    const token = await del({ type: "deleteTab", groupId: "g", tabId: "a" });
+
+    await Promise.all([undo(token), undo(token)]);
+
+    expect(await parked()).toEqual(["g:a,b"]);
+  });
+
+  it("rejects an undo message without a string token", () => {
+    expect(isAction({ type: "undo", token: "t" })).toBe(true);
+    expect(isAction({ type: "undo" })).toBe(false);
+    expect(isAction({ type: "undo", token: 1 })).toBe(false);
+  });
+});
+
+function findTab(state: ParkdState, tabId: string): string | undefined {
+  return state.groups.find((g) => g.tabs.some((t) => t.id === tabId))?.id;
+}

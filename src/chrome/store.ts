@@ -1,5 +1,5 @@
-import { loadState } from "../core/state";
-import type { ParkdState } from "../core/types";
+import { loadState, loadUndo } from "../core/state";
+import type { ParkdState, UndoRecord } from "../core/types";
 
 export const STORAGE_KEY = "parkd";
 
@@ -10,6 +10,22 @@ export async function readState(): Promise<ParkdState> {
 
 export async function writeState(state: ParkdState): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEY]: state });
+}
+
+export const UNDO_KEY = "parkd-undo";
+
+/** The latest delete lives in session storage, which the browser clears on restart. */
+export async function readUndo(): Promise<UndoRecord | undefined> {
+  const stored = await chrome.storage.session.get(UNDO_KEY);
+  return loadUndo(stored[UNDO_KEY]);
+}
+
+export async function writeUndo(record: UndoRecord): Promise<void> {
+  await chrome.storage.session.set({ [UNDO_KEY]: record });
+}
+
+export async function clearUndo(): Promise<void> {
+  await chrome.storage.session.remove(UNDO_KEY);
 }
 
 let queue: Promise<unknown> = Promise.resolve();

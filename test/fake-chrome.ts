@@ -15,6 +15,8 @@ export interface FakeChrome {
   api: typeof chrome;
   tabs: FakeTab[];
   storage: Record<string, unknown>;
+  /** Contents of `chrome.storage.session`, kept apart from `storage.local`. */
+  session: Record<string, unknown>;
   /** Makes the next `storage.local.set` reject. */
   failNextWrite(): void;
   /** Makes `tabs.create` reject for this URL. */
@@ -28,6 +30,7 @@ export function installFakeChrome(): FakeChrome {
   const unopenable = new Set<string>();
   const tabs: FakeTab[] = [];
   const storage: Record<string, unknown> = {};
+  const session: Record<string, unknown> = {};
 
   const addTab: FakeChrome["addTab"] = (tab) => {
     const created: FakeTab = {
@@ -85,6 +88,15 @@ export function installFakeChrome(): FakeChrome {
           for (const [key, value] of Object.entries(items)) storage[key] = structuredClone(value);
         },
       },
+      session: {
+        get: async (key: string) => (key in session ? { [key]: structuredClone(session[key]) } : {}),
+        set: async (items: Record<string, unknown>) => {
+          for (const [key, value] of Object.entries(items)) session[key] = structuredClone(value);
+        },
+        remove: async (key: string) => {
+          delete session[key];
+        },
+      },
     },
   } as unknown as typeof chrome;
 
@@ -94,6 +106,7 @@ export function installFakeChrome(): FakeChrome {
     api,
     tabs,
     storage,
+    session,
     addTab,
     failNextWrite: () => {
       failWrite = true;

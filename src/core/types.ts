@@ -16,6 +16,18 @@ export interface ParkdState {
   groups: Group[];
 }
 
+/** What one delete removed: a tab with where it sat, or a whole group. */
+export type Deleted =
+  | { kind: "tab"; group: Pick<Group, "id" | "createdAt">; index: number; tab: ParkedTab }
+  | { kind: "group"; group: Group };
+
+/** The latest delete, kept so it can be undone until `expiresAt` (epoch ms). */
+export interface UndoRecord {
+  token: string;
+  expiresAt: number;
+  deleted: Deleted;
+}
+
 /** The subset of a browser tab the core needs. */
 export interface TabInfo {
   url?: string;

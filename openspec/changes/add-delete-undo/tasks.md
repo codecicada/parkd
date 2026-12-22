@@ -2,29 +2,34 @@
 
 ## 1. Reinsert in the core
 
-- [ ] 1.1 Add `reinsertTab(state, group, index, tab)` to `src/core/groups.ts`, with tests in `src/core/groups.test.ts`; verify with `npx vitest run src/core/groups.test.ts`
+- [x] 1.1 Add `reinsertTab(state, group, index, tab)` to `src/core/groups.ts`, with tests in `src/core/groups.test.ts`; verify with `npx vitest run src/core/groups.test.ts`
   - tdd: yes — pure function, the scenarios map to unit tests
+  - red: `npx vitest run src/core/groups.test.ts` → `TypeError: reinsertTab is not a function`
   - Accept: the tab returns at its index; an index past the end clamps to the end ("Position no longer exists"); a missing group comes back with its original `id` and `createdAt` ("Undo a group's last tab"); a tab id already listed returns the same `state` object ("Undo pressed twice"); other groups are untouched ("Other changes are kept")
-- [ ] 1.2 Add `reinsertGroup(state, group)` to `src/core/groups.ts`, with tests in `src/core/groups.test.ts`; verify with `npx vitest run src/core/groups.test.ts`
+- [x] 1.2 Add `reinsertGroup(state, group)` to `src/core/groups.ts`, with tests in `src/core/groups.test.ts`; verify with `npx vitest run src/core/groups.test.ts`
   - tdd: yes — pure function
+  - red: `npx vitest run src/core/groups.test.ts` → `TypeError: reinsertGroup is not a function`
   - Accept: the group is listed again between its neighbours by `createdAt` ("Undo a group"); a group id already listed returns the same `state` object
 
 ## 2. Undo record in session storage
 
-- [ ] 2.1 Add `storage.session` (`get`, `set`, `remove`) to `test/fake-chrome.ts`, kept apart from `storage.local`; verify with `npm test` (existing tests still pass)
+- [x] 2.1 Add `storage.session` (`get`, `set`, `remove`) to `test/fake-chrome.ts`, kept apart from `storage.local`; verify with `npm test` (existing tests still pass)
   - tdd: no — test helper; tasks 2.2 and 3.x exercise it
   - Accept: a value set in `session` is not visible through `local`, and the reverse
-- [ ] 2.2 Add `readUndo`, `writeUndo` and `clearUndo` for the `parkd-undo` key to `src/chrome/store.ts`, with tests in `src/chrome/store.test.ts`; verify with `npx vitest run src/chrome/store.test.ts`
+- [x] 2.2 Add `readUndo`, `writeUndo` and `clearUndo` for the `parkd-undo` key to `src/chrome/store.ts`, with tests in `src/chrome/store.test.ts`; verify with `npx vitest run src/chrome/store.test.ts`
   - tdd: yes — storage adapter with a fake
+  - red: `npx vitest run src/chrome/store.test.ts` → `TypeError: writeUndo is not a function`
   - Accept: a written record reads back; a malformed or missing record reads as `undefined`; `clearUndo` removes it; nothing is written to `storage.local`
 
 ## 3. Worker actions
 
-- [ ] 3.1 In `src/chrome/actions.ts`, make `deleteTab` and `deleteGroup` write the undo record in the same serialized mutation and reply `{ token, count }`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
+- [x] 3.1 In `src/chrome/actions.ts`, make `deleteTab` and `deleteGroup` write the undo record in the same serialized mutation and reply `{ token, count }`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
   - tdd: yes — action behaviour through the fake
+  - red: `npx vitest run src/chrome/actions.test.ts -t "delete receipt"` → `AssertionError: expected undefined to deeply equal { token: Any<String>, count: 1 }`
   - Accept: the reply counts 1 for a tab and the group's tab count for a group ("Delete a tab", "Delete a group"); `expiresAt` is `now + 6000`; a delete of an unknown id replies `undefined` and keeps any existing record; a second delete replaces the record ("Newer delete replaces the older")
-- [ ] 3.2 Add the `{ type: "undo", token }` action to `Action`, `ACTION_TYPES`, `isAction` and `runAction` in `src/chrome/actions.ts`, using `reinsertTab` and `reinsertGroup`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
+- [x] 3.2 Add the `{ type: "undo", token }` action to `Action`, `ACTION_TYPES`, `isAction` and `runAction` in `src/chrome/actions.ts`, using `reinsertTab` and `reinsertGroup`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
   - tdd: yes — action behaviour through the fake
+  - red: `npx vitest run src/chrome/actions.test.ts -t "undo"` → `AssertionError: expected [] to deeply equal [ 'g:a,b,c' ]`
   - Accept: a matching token within `expiresAt` puts the tab or group back and clears the record ("Undo a tab", "Undo a group"); a wrong token changes nothing ("Undo from an older list page"); a token after `expiresAt` changes nothing ("Undo too late"); a second undo with the same token lists the tab once ("Undo pressed twice"); `isAction` rejects an undo whose `token` is not a string
 
 ## 4. Undo bar on the list page

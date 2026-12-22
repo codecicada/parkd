@@ -6,6 +6,8 @@ import {
   keyboardTarget,
   moveTab,
   removeGroup,
+  reinsertGroup,
+  reinsertTab,
   removeTab,
   sortedGroups,
 } from "./groups";
@@ -156,5 +158,53 @@ describe("sortedGroups", () => {
     let state = addGroup(emptyState(), group("yesterday", 1000, ["a"]));
     state = addGroup(state, group("today", 2000, ["b"]));
     expect(sortedGroups(state).map((g) => g.id)).toEqual(["today", "yesterday"]);
+  });
+});
+
+const ids = (state: ParkdState) => state.groups.map((g) => `${g.id}:${g.tabs.map((t) => t.id).join(",")}`);
+const stateOf = (...groups: Group[]): ParkdState => ({ version: 1, groups });
+const tab = (id: string) => ({ id, url: `https://${id}.test/`, title: id });
+
+describe("reinsertTab", () => {
+  it("puts a tab back at its index", () => {
+    const state = stateOf(group("g", 1, ["a", "c"]));
+    expect(ids(reinsertTab(state, { id: "g", createdAt: 1 }, 1, tab("b")))).toEqual(["g:a,b,c"]);
+  });
+
+  it("clamps an index past the end", () => {
+    const state = stateOf(group("g", 1, ["a"]));
+    expect(ids(reinsertTab(state, { id: "g", createdAt: 1 }, 2, tab("c")))).toEqual(["g:a,c"]);
+  });
+
+  it("brings back a group removed with its last tab", () => {
+    const state = stateOf(group("other", 5, ["x"]));
+    const next = reinsertTab(state, { id: "g", createdAt: 3 }, 0, tab("a"));
+    expect(ids(next)).toEqual(["other:x", "g:a"]);
+    expect(next.groups[1]!.createdAt).toBe(3);
+  });
+
+  it("leaves other groups untouched", () => {
+    const other = group("other", 5, ["x"]);
+    const state = stateOf(other, group("g", 1, ["a"]));
+    expect(reinsertTab(state, { id: "g", createdAt: 1 }, 0, tab("b")).groups[0]).toBe(other);
+  });
+
+  it("returns the same state when the tab is already listed", () => {
+    const state = stateOf(group("g", 1, ["a", "b"]));
+    expect(reinsertTab(state, { id: "g", createdAt: 1 }, 1, tab("b"))).toBe(state);
+  });
+});
+
+describe("reinsertGroup", () => {
+  it("lists the group again between its neighbours", () => {
+    const state = stateOf(group("new", 3, ["c"]), group("old", 1, ["a"]));
+    const next = reinsertGroup(state, group("mid", 2, ["b"]));
+    expect(sortedGroups(next).map((g) => g.id)).toEqual(["new", "mid", "old"]);
+    expect(ids(next)).toContain("mid:b");
+  });
+
+  it("returns the same state when the group is already listed", () => {
+    const state = stateOf(group("g", 1, ["a"]));
+    expect(reinsertGroup(state, group("g", 1, ["a"]))).toBe(state);
   });
 });
