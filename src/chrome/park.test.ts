@@ -97,3 +97,41 @@ describe("parkWindow", () => {
     expect(urls()).toEqual([LIST]);
   });
 });
+
+describe("parkWindow with a selection", () => {
+  it("parks only the selected tabs and leaves the others open", async () => {
+    fake.addTab({ url: "https://a.test/", title: "A" });
+    fake.addTab({ url: "https://b.test/", title: "B", highlighted: true, active: true });
+    fake.addTab({ url: "https://c.test/", title: "C" });
+    fake.addTab({ url: "https://d.test/", title: "D", highlighted: true });
+
+    await parkWindow(1);
+
+    expect((await readState()).groups[0]?.tabs.map((t) => t.title)).toEqual(["B", "D"]);
+    expect(urls()).toEqual(["https://a.test/", "https://c.test/", LIST]);
+    const list = fake.tabs.find((t) => t.url === LIST);
+    expect(list?.active).toBe(true);
+    expect(fake.tabs.filter((t) => t.highlighted)).toEqual([list]);
+  });
+
+  it("parks the whole window when only the current tab is selected", async () => {
+    fake.addTab({ url: "https://a.test/", highlighted: true, active: true });
+    fake.addTab({ url: "https://b.test/" });
+
+    await parkWindow(1);
+
+    expect((await readState()).groups[0]?.tabs).toHaveLength(2);
+    expect(urls()).toEqual([LIST]);
+  });
+
+  it("parks nothing when the selection holds nothing parkable", async () => {
+    fake.addTab({ url: "https://p1.test/", pinned: true, highlighted: true, active: true });
+    fake.addTab({ url: "https://p2.test/", pinned: true, highlighted: true });
+    fake.addTab({ url: "https://a.test/" });
+
+    await parkWindow(1);
+
+    expect((await readState()).groups).toEqual([]);
+    expect(urls()).toEqual(["https://p1.test/", "https://p2.test/", "https://a.test/", LIST]);
+  });
+});
