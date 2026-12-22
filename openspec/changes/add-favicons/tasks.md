@@ -9,8 +9,9 @@
 
 ## 2. List page
 
-- [ ] 2.1 In `renderGroup` in `src/list/render.ts`, put an `<img class="favicon">` before each `.tab-link`, its `src` from `faviconUrl(tab.url, chrome.runtime.getURL("/_favicon/"))`, with `alt=""`, `width` and `height` 16, `draggable="false"` and `loading="lazy"`; style it in `src/list/list.css`; with tests in `src/list/render.test.ts`; verify with `npx vitest run src/list`
+- [x] 2.1 In `renderGroup` in `src/list/render.ts`, put an `<img class="favicon">` before each `.tab-link`, its `src` from `faviconUrl(tab.url, chrome.runtime.getURL("/_favicon/"))`, with `alt=""`, `width` and `height` 16, `draggable="false"` and `loading="lazy"`; style it in `src/list/list.css`; with tests in `src/list/render.test.ts`; verify with `npx vitest run src/list`
   - tdd: yes — rows have no image today
+  - red: AssertionError: expected [ 'tab-link', 'tab-link' ] to deeply equal [ 'favicon', 'favicon' ]
   - Accept: each tab row's first child before the link is an image whose `src` names that tab's URL and `size=16`, with an empty `alt` and `draggable="false"`; the link text, title attribute and restore on click are unchanged ("Site icon", "No cached icon")
 - [ ] 2.2 Add `favicon` to `permissions` in `public/manifest.json`; verify with `npm run package` and that `dist/manifest.json` has `permissions` `["tabs", "storage", "favicon"]`
   - tdd: no — manifest entry; its effect is checked in Chrome in 3.2
