@@ -28,14 +28,17 @@
 
 ## 3. Rename on the list page
 
-- [ ] 3.1 Add the `renameGroup` action to `Action`, `ACTION_TYPES` and `isAction` in `src/chrome/actions.ts`, applied with `renameGroup`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
+- [x] 3.1 Add the `renameGroup` action to `Action`, `ACTION_TYPES` and `isAction` in `src/chrome/actions.ts`, applied with `renameGroup`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
   - tdd: yes — `isAction` rejects the type today
+  - red: `npx vitest run src/chrome/actions.test.ts -t renameGroup` → `AssertionError: expected undefined to be 'Trip plans' // Object.is equality` (and `isAction` rejecting the type)
   - Accept: the action names the group in storage, cleans the name, and clears it on an empty name; an action with a non-string `name` is rejected
-- [ ] 3.2 Show the name in a `group-name` span before the date and count in `renderGroup` in `src/list/render.ts`, styled in `list.css`, with tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
+- [x] 3.2 Show the name in a `group-name` span before the date and count in `renderGroup` in `src/list/render.ts`, styled in `list.css`, with tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
   - tdd: yes — the header has no name span today
+  - red: `npx vitest run src/list/render.test.ts` → `AssertionError: expected [ 'group-date', 'group-count' ] to deeply equal [ 'group-name', 'group-date', …(1) ]`
   - Accept: a group named `Trip` shows `Trip`, then the date and count; an unnamed group's header is unchanged ("Named group", "Two groups")
-- [ ] 3.3 Add the Rename button and in-place `<input maxlength="100">` to `renderGroup`: Enter dispatches `renameGroup`, Escape and blur restore the title, Escape focuses Rename; tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
+- [x] 3.3 Add the Rename button and in-place `<input maxlength="100">` to `renderGroup`: Enter dispatches `renameGroup`, Escape and blur restore the title, Escape focuses Rename; tests in `src/list/render.test.ts`; verify with `npx vitest run src/list/render.test.ts`
   - tdd: yes — there is no Rename button today
+  - red: `npx vitest run src/list/render.test.ts` → `TypeError: Cannot read properties of undefined (reading 'click')` (6 failed: no Rename button)
   - Accept: Rename then `Trip` and Enter dispatches `{ type: "renameGroup", groupId, name: "Trip" }`; Escape dispatches nothing and restores the title; the box starts with the current name ("Name a group", "Cancel a rename", "Clear a name")
 - [ ] 3.4 Describe naming and the `# name` line in `README.md`, `store/listing.md` and the format hint in `transfer.html`; verify by reading each against the specs
   - tdd: no — documentation

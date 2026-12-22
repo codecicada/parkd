@@ -6,6 +6,7 @@ import {
   reinsertTab,
   removeGroup,
   removeTab,
+  renameGroup,
   sortedGroups,
 } from "../core/groups";
 import { parseImport } from "../core/transfer";
@@ -19,6 +20,7 @@ export type Action =
   | { type: "deleteTab"; groupId: string; tabId: string }
   | { type: "deleteGroup"; groupId: string }
   | { type: "moveTab"; fromGroupId: string; tabId: string; toGroupId: string; toIndex: number }
+  | { type: "renameGroup"; groupId: string; name: string }
   | { type: "importText"; text: string }
   | { type: "undo"; token: string };
 
@@ -44,6 +46,7 @@ const ACTION_TYPES = new Set<string>([
   "deleteTab",
   "deleteGroup",
   "moveTab",
+  "renameGroup",
   "importText",
   "undo",
 ]);
@@ -53,6 +56,9 @@ export function isAction(value: unknown): value is Action {
   const action = value as Action;
   if (action.type === "importText") return typeof action.text === "string";
   if (action.type === "undo") return typeof action.token === "string";
+  if (action.type === "renameGroup") {
+    return typeof action.groupId === "string" && typeof action.name === "string";
+  }
   if (action.type === "moveTab") {
     return (
       [action.fromGroupId, action.tabId, action.toGroupId].every((id) => typeof id === "string") &&
@@ -202,6 +208,9 @@ async function apply(
     }
     case "moveTab":
       return moveTab(state, action.fromGroupId, action.tabId, action.toGroupId, action.toIndex);
+    case "renameGroup":
+      // renameGroup cleans the name again: the page is not trusted to have done it.
+      return renameGroup(state, action.groupId, action.name);
   }
 }
 

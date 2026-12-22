@@ -110,6 +110,25 @@ describe("isAction", () => {
   });
 });
 
+describe("renameGroup", () => {
+  it("names a group with the cleaned name, and clears it on an empty name", async () => {
+    await seed(group("g", 1, ["a"]));
+
+    await runAction({ type: "renameGroup", groupId: "g", name: "  Trip   plans " }, 1);
+    expect((await readState()).groups[0]?.name).toBe("Trip plans");
+
+    await runAction({ type: "renameGroup", groupId: "g", name: "" }, 1);
+    expect((await readState()).groups).toEqual([group("g", 1, ["a"])]);
+    expect(openUrls()).toEqual([]);
+  });
+
+  it("is rejected without a string name or group id", () => {
+    expect(isAction({ type: "renameGroup", groupId: "g", name: "Trip" })).toBe(true);
+    expect(isAction({ type: "renameGroup", groupId: "g", name: 7 })).toBe(false);
+    expect(isAction({ type: "renameGroup", name: "Trip" })).toBe(false);
+  });
+});
+
 describe("importText", () => {
   it("adds one group per block, above older groups and in the text's order", async () => {
     await seed(group("existing", 1, ["x"]));
