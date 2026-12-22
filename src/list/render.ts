@@ -1,6 +1,7 @@
 import { keyboardTarget, NAME_MAX, sortedGroups, type Direction } from "../core/groups";
 import type { Action } from "../chrome/actions";
-import type { Group, ParkdState } from "../core/types";
+import { filterGroups } from "../core/filter";
+import type { Group, ParkdState, ParkedTab } from "../core/types";
 
 export type Dispatch = (action: Action) => void;
 
@@ -130,7 +131,18 @@ function editName(group: Group, heading: HTMLElement, rename: HTMLButtonElement,
   input.select();
 }
 
-function renderGroup(group: Group, groups: Group[], dispatch: Dispatch): HTMLElement {
+/**
+ * `shown` is the tabs the filter lets through; the buttons still act on the whole group.
+ * With `movable` false, as while filtered, tabs cannot be dragged or moved with Alt+Up/Down:
+ * move targets count hidden tabs, so a move could land out of sight.
+ */
+function renderGroup(
+  group: Group,
+  shown: ParkedTab[],
+  groups: Group[],
+  dispatch: Dispatch,
+  movable: boolean,
+): HTMLElement {
   const section = el("section", "group");
 
   const head = el("div", "group-head");
@@ -138,7 +150,13 @@ function renderGroup(group: Group, groups: Group[], dispatch: Dispatch): HTMLEle
   if (group.name !== undefined) heading.append(el("span", "group-name", group.name));
   heading.append(
     el("time", "group-date", dateFormat.format(group.createdAt)),
-    el("span", "group-count", plural(group.tabs.length, "tab")),
+    el(
+      "span",
+      "group-count",
+      shown.length === group.tabs.length
+        ? plural(group.tabs.length, "tab")
+        : `${shown.length} of ${plural(group.tabs.length, "tab")}`,
+    ),
   );
   heading.querySelector("time")!.dateTime = new Date(group.createdAt).toISOString();
   const rename = button("Rename", "action subtle rename", "Name this group", () =>
@@ -173,29 +191,31 @@ function renderGroup(group: Group, groups: Group[], dispatch: Dispatch): HTMLEle
   );
 
   const list = el("ul", "tabs");
-  for (const tab of group.tabs) {
+  for (const tab of shown) {
     const item = el("li", "tab");
     item.dataset.tabId = tab.id;
-    item.setAttribute("draggable", "true");
-    item.addEventListener("dragstart", (event) => {
-      if (!event.dataTransfer) return;
-      dragging = { groupId: group.id, tabId: tab.id };
-      event.dataTransfer.setData(TAB_TYPE, tab.id);
-      event.dataTransfer.effectAllowed = "move";
-      item.classList.add("dragging");
-    });
-    item.addEventListener("dragend", () => {
-      dragging = undefined;
-      item.classList.remove("dragging");
-      clearDropMarks(item.closest("main") ?? document);
-    });
+    item.setAttribute("draggable", String(movable));
+    if (movable) {
+      item.addEventListener("dragstart", (event) => {
+        if (!event.dataTransfer) return;
+        dragging = { groupId: group.id, tabId: tab.id };
+        event.dataTransfer.setData(TAB_TYPE, tab.id);
+        event.dataTransfer.effectAllowed = "move";
+        item.classList.add("dragging");
+      });
+      item.addEventListener("dragend", () => {
+        dragging = undefined;
+        item.classList.remove("dragging");
+        clearDropMarks(item.closest("main") ?? document);
+      });
+    }
 
     const link = el("a", "tab-link", tab.title);
     link.href = tab.url;
     link.title = tab.url;
     // The row drags; the link must not, or it would carry its URL to other pages.
     link.setAttribute("draggable", "false");
-    link.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
+    if (movable) link.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
     link.addEventListener("click", (event) => {
       // A plain click restores; modified clicks keep the browser's own link behavior.
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
@@ -204,14 +224,16 @@ function renderGroup(group: Group, groups: Group[], dispatch: Dispatch): HTMLEle
       event.preventDefault();
       dispatch({ type: "restoreTab", groupId: group.id, tabId: tab.id });
     });
-    link.addEventListener("keydown", (event) => {
-      const direction: Direction | undefined =
-        event.key === "ArrowUp" ? "up" : event.key === "ArrowDown" ? "down" : undefined;
-      if (!direction || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      const to = keyboardTarget(groups, group.id, tab.id, direction);
-      if (to) dispatch({ type: "moveTab", fromGroupId: group.id, tabId: tab.id, ...to });
-    });
+    if (movable) {
+      link.addEventListener("keydown", (event) => {
+        const direction: Direction | undefined =
+          event.key === "ArrowUp" ? "up" : event.key === "ArrowDown" ? "down" : undefined;
+        if (!direction || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        const to = keyboardTarget(groups, group.id, tab.id, direction);
+        if (to) dispatch({ type: "moveTab", fromGroupId: group.id, tabId: tab.id, ...to });
+      });
+    }
     item.append(
       link,
       button("×", "remove", "Remove without opening", () =>
@@ -220,26 +242,35 @@ function renderGroup(group: Group, groups: Group[], dispatch: Dispatch): HTMLEle
     );
     list.append(item);
   }
-  acceptDrops(list, group, dispatch);
+  if (movable) acceptDrops(list, group, dispatch);
 
   section.append(head, list);
   return section;
 }
 
-/** Renders the whole list into `container` and updates the header. */
+/**
+ * Renders the list into `container` and updates the header. A `query` with text shows only
+ * what `filterGroups` lets through and hides Restore all.
+ */
 export function render(
   state: ParkdState,
   container: HTMLElement,
   summary: HTMLElement,
   restoreAll: HTMLButtonElement,
   dispatch: Dispatch,
+  query = "",
 ): void {
   const groups = sortedGroups(state);
   const tabCount = groups.reduce((n, group) => n + group.tabs.length, 0);
+  const filtered = query.trim() !== "";
+  const visible = filterGroups(groups, query);
 
-  summary.textContent =
-    tabCount === 0 ? "" : `${plural(tabCount, "tab")} in ${plural(groups.length, "group")}`;
-  restoreAll.hidden = tabCount === 0;
+  if (tabCount === 0) summary.textContent = "";
+  else if (filtered) {
+    const shownCount = visible.reduce((n, { shown }) => n + shown.length, 0);
+    summary.textContent = `${shownCount} of ${plural(tabCount, "tab")} match`;
+  } else summary.textContent = `${plural(tabCount, "tab")} in ${plural(groups.length, "group")}`;
+  restoreAll.hidden = tabCount === 0 || filtered;
 
   if (groups.length === 0) {
     const empty = el("div", "empty");
@@ -257,7 +288,16 @@ export function render(
     ? active?.closest<HTMLElement>(".tab")?.dataset.tabId
     : undefined;
 
-  container.replaceChildren(...groups.map((group) => renderGroup(group, groups, dispatch)));
+  if (visible.length === 0) {
+    const none = el("div", "empty");
+    none.append(el("p", "empty-title", "No tabs match."));
+    container.replaceChildren(none);
+    return;
+  }
+
+  container.replaceChildren(
+    ...visible.map(({ group, shown }) => renderGroup(group, shown, groups, dispatch, !filtered)),
+  );
 
   if (focusedTab !== undefined) {
     const row = [...container.querySelectorAll<HTMLElement>(".tab")].find(

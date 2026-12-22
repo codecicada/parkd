@@ -23,6 +23,7 @@ Click the parkd button: the tabs of the current window are parked as one dated g
 From the list you can:
 • Restore one tab, one group, or everything.
 • Open a group in a new window of its own.
+• Filter the list by title, URL or group name to find a tab fast.
 • Rename a group so a long list is easy to scan.
 • Keep a group you open often: it stays in the list after you restore it.
 • Drag a tab to a new place or into another group, or move it with Alt+Up / Alt+Down.

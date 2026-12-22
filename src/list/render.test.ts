@@ -19,6 +19,11 @@ const show = (...groups: Group[]) => {
   render(state, container, summary, restoreAll, dispatch);
 };
 
+const showFiltered = (query: string, ...groups: Group[]) => {
+  const state: ParkdState = { version: 1, groups };
+  render(state, container, summary, restoreAll, dispatch, query);
+};
+
 beforeEach(() => {
   container = document.createElement("main");
   summary = document.createElement("p");
@@ -146,6 +151,57 @@ describe("render", () => {
   });
 });
 
+describe("filtered", () => {
+  const rowIds = () => [...container.querySelectorAll<HTMLElement>(".tab")].map((row) => row.dataset.tabId);
+
+  it("shows only matching tabs and counts them against the group", () => {
+    showFiltered("b", group("g", 2, ["alpha", "beta", "bravo", "charlie", "delta"]), group("h", 1, ["echo"]));
+
+    expect(rowIds()).toEqual(["beta", "bravo"]);
+    expect(container.querySelector(".group-count")!.textContent).toBe("2 of 5 tabs");
+    expect(container.querySelectorAll(".group")).toHaveLength(1);
+    expect(summary.textContent).toBe("2 of 6 tabs match");
+  });
+
+  it("keeps the plain count for a group shown whole", () => {
+    showFiltered("trip", { ...group("g", 1, ["a", "b"]), name: "Trip" });
+
+    expect(container.querySelector(".group-count")!.textContent).toBe("2 tabs");
+  });
+
+  it("hides Restore all while the query holds text", () => {
+    showFiltered("a", group("g", 1, ["a"]));
+    expect(restoreAll.hidden).toBe(true);
+
+    showFiltered("", group("g", 1, ["a"]));
+    expect(restoreAll.hidden).toBe(false);
+  });
+
+  it("says no tabs match when nothing shows", () => {
+    showFiltered("zzz", group("g", 1, ["a"]));
+
+    expect(container.querySelectorAll(".group")).toHaveLength(0);
+    expect(container.textContent).toContain("No tabs match.");
+    expect(summary.textContent).toBe("0 of 1 tab match");
+  });
+
+  it("still says nothing is parked for an empty list", () => {
+    showFiltered("a");
+
+    expect(container.textContent).toContain("Nothing is parked.");
+  });
+
+  it("restores the whole group from a filtered view", () => {
+    showFiltered("alpha", group("g", 1, ["alpha", "beta"]));
+
+    const restore = [...container.querySelectorAll<HTMLButtonElement>(".group-head button")].find(
+      (b) => b.textContent === "Restore",
+    );
+    restore!.click();
+    expect(dispatch).toHaveBeenCalledWith({ type: "restoreGroup", groupId: "g" });
+  });
+});
+
 describe("reordering", () => {
   const rows = () => [...container.querySelectorAll<HTMLElement>(".tab")];
   const row = (tabId: string) => rows().find((node) => node.dataset.tabId === tabId)!;
@@ -247,6 +303,23 @@ describe("reordering", () => {
     const over = drag(row("a"), "dragover", 5, ["text/uri-list"]);
     drag(row("a"), "drop", 5, ["text/uri-list"]);
 
+    expect(over.defaultPrevented).toBe(false);
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it("turns moves off while the list is filtered", () => {
+    showFiltered("x", group("g", 1, ["xa", "xb", "c"]));
+    layOut();
+
+    expect(row("xa").getAttribute("draggable")).toBe("false");
+    expect(link("xa").hasAttribute("aria-keyshortcuts")).toBe(false);
+    const event = new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true, cancelable: true });
+    link("xa").dispatchEvent(event);
+    drag(row("xb"), "dragstart");
+    const over = drag(row("xa"), "dragover", 5);
+    drag(row("xa"), "drop", 5);
+
+    expect(event.defaultPrevented).toBe(false);
     expect(over.defaultPrevented).toBe(false);
     expect(dispatch).not.toHaveBeenCalled();
   });
