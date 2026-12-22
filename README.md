@@ -17,6 +17,7 @@ Get parkd from the
   **Alt+Shift+Period** (Option+Shift+Period on a Mac) does the same as the click; change or
   set it at `chrome://extensions/shortcuts`.
 - **Restore** — reopen one tab, one group, or everything.
+- **New window** — open a group in a new window of its own, apart from the tabs already open.
 - **Rename** — give a group a name, shown before its date; empty the name to clear it.
 - **Keep** — a kept group stays in the list after you restore it, for tabs you open often.
 - **Reorder** — drag a tab to a new place or another group, or press Alt+Up / Alt+Down.

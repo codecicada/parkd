@@ -17,7 +17,7 @@
   - tdd: yes — there is no New window button today
   - red: `npx vitest run src/list/render.test.ts` → `AssertionError: expected [] to deeply equal [ …(2) ]` (2 failed: no New window button)
   - Accept: clicking New window dispatches the action with `newWindow: true`; a kept group's tooltip says the group stays; header buttons read Rename, Keep, New window, Restore, Delete ("Restore a group in a new window")
-- [ ] 2.2 Describe New window in `README.md` and `store/listing.md`; verify by reading each against the spec
+- [x] 2.2 Describe New window in `README.md` and `store/listing.md`; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each says a group can open in a new window of its own, and nothing more
 
