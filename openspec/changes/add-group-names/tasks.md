@@ -46,7 +46,7 @@
 
 ## 4. Integration
 
-- [ ] 4.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-group-names --strict`; verify every command exits 0
+- [x] 4.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-group-names --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
 - [ ] 4.2 Reload `dist/` unpacked in Chrome: rename a group, cancel a rename, clear a name, delete a named group's last tab and undo, then export and re-import a named group; verify by eye against the spec scenarios
