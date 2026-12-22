@@ -17,8 +17,9 @@
 
 ## 2. Park and restore
 
-- [ ] 2.1 Give the fake Chrome in `test/fake-chrome.ts` a `groupId` on tabs (default `-1`), `tabGroups.get` and `update`, `tabs.group`, and `permissions.contains`, `request` and `remove` over a granted set; make `parkWindow` in `src/chrome/park.ts` split with `splitByTabGroup` when `keepTabGroups` is on and `tabGroups` is granted, with tests in `src/chrome/park.test.ts`; verify with `npx vitest run src/chrome/park.test.ts`
+- [x] 2.1 Give the fake Chrome in `test/fake-chrome.ts` a `groupId` on tabs (default `-1`), `tabGroups.get` and `update`, `tabs.group`, and `permissions.contains`, `request` and `remove` over a granted set; make `parkWindow` in `src/chrome/park.ts` split with `splitByTabGroup` when `keepTabGroups` is on and `tabGroups` is granted, with tests in `src/chrome/park.test.ts`; verify with `npx vitest run src/chrome/park.test.ts`
   - tdd: yes — `parkWindow` saves one group today
+  - red: AssertionError: expected [ { name: undefined, …(3) } ] to deeply equal [ { name: 'Work', …(3) }, …(2) ]
   - Accept: with the option on and the permission granted, a window with a blue "Work" group, a red unnamed group and a loose tab saves three groups as in "Park tab groups", in that order, and closes every parked tab; with the option off, or the permission missing, it saves one group ("Off by default", "Park tab groups")
 - [ ] 2.2 Make `openTabs` and `openInNewWindow` in `src/chrome/actions.ts` return opened tab ids, and regroup a coloured group after `restoreGroup` (current or new window) and each group of `restoreAll` when `tabGroups` is granted, with `chrome.tabs.group` and `chrome.tabGroups.update({ title, color, collapsed: false })`; never in `restoreTab`, with tests in `src/chrome/actions.test.ts`; verify with `npx vitest run src/chrome/actions.test.ts`
   - tdd: yes — restore never groups today

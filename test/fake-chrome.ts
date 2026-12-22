@@ -10,6 +10,16 @@ export interface FakeTab {
   pinned: boolean;
   active: boolean;
   highlighted: boolean;
+  /** The tab group it sits in; -1 for none, as Chrome reports. */
+  groupId: number;
+}
+
+export interface FakeTabGroup {
+  id: number;
+  windowId: number;
+  title: string;
+  color: string;
+  collapsed: boolean;
 }
 
 export interface FakeChrome {
@@ -29,6 +39,11 @@ export interface FakeChrome {
   badge: { text?: string; color?: string; textColor?: string };
   /** Fires `runtime.onStartup` or `runtime.onInstalled`, as Chrome does at start-up or install. */
   fire: { startup(): void; installed(): void };
+  /** Chrome tab groups by id, as `tabs.group` and `tabGroups.update` leave them. */
+  tabGroups: Map<number, FakeTabGroup>;
+  addTabGroup(group: Partial<FakeTabGroup> & { title: string; color: string }): FakeTabGroup;
+  /** Optional permissions granted now; `permissions.request` grants unless `refuse` is set. */
+  permissions: { granted: Set<string>; refuse: boolean };
 }
 
 /** A `chrome.events.Event` stand-in: listeners are called in order, synchronously. */
@@ -56,6 +71,17 @@ export function installFakeChrome(): FakeChrome {
   const onChanged = fakeEvent<[StorageChanges, string]>();
   const onStartup = fakeEvent<[]>();
   const onInstalled = fakeEvent<[]>();
+  const tabGroups = new Map<number, FakeTabGroup>();
+  let nextGroupId = 100;
+  const permissions: FakeChrome["permissions"] = { granted: new Set(), refuse: false };
+  const needs = (permission: string) => {
+    if (!permissions.granted.has(permission)) throw new Error(`'${permission}' permission is required`);
+  };
+  const addTabGroup: FakeChrome["addTabGroup"] = (group) => {
+    const created: FakeTabGroup = { id: nextGroupId++, windowId: 1, collapsed: false, ...group };
+    tabGroups.set(created.id, created);
+    return created;
+  };
 
   // Writes the items into `area` and tells `storage.onChanged` listeners, as Chrome does.
   const write = (target: Record<string, unknown>, areaName: string, items: Record<string, unknown>) => {
@@ -75,6 +101,7 @@ export function installFakeChrome(): FakeChrome {
       pinned: false,
       active: false,
       highlighted: false,
+      groupId: -1,
       ...tab,
     };
     tabs.push(created);
@@ -125,11 +152,50 @@ export function installFakeChrome(): FakeChrome {
         if (active) setActive(tab);
         return { ...tab };
       },
+      group: async ({ tabIds, createProperties }: { tabIds: number[]; createProperties?: { windowId?: number } }) => {
+        const members = tabIds.map((id) => tabs.find((t) => t.id === id));
+        if (members.some((tab) => !tab)) throw new Error("No tab with id");
+        const group = addTabGroup({
+          title: "",
+          color: "grey",
+          windowId: createProperties?.windowId ?? members[0]!.windowId,
+        });
+        for (const tab of members) tab!.groupId = group.id;
+        return group.id;
+      },
       remove: async (ids: number | number[]) => {
         const list = Array.isArray(ids) ? ids : [ids];
         const missing = list.find((id) => !tabs.some((t) => t.id === id));
         if (missing !== undefined) throw new Error(`No tab with id: ${missing}`);
         for (const id of list) tabs.splice(tabs.findIndex((t) => t.id === id), 1);
+      },
+    },
+    tabGroups: {
+      get: async (id: number) => {
+        needs("tabGroups");
+        const group = tabGroups.get(id);
+        if (!group) throw new Error(`No group with id: ${id}.`);
+        return { ...group };
+      },
+      update: async (id: number, props: Partial<FakeTabGroup>) => {
+        needs("tabGroups");
+        const group = tabGroups.get(id);
+        if (!group) throw new Error(`No group with id: ${id}.`);
+        Object.assign(group, props);
+        return { ...group };
+      },
+    },
+    permissions: {
+      contains: async ({ permissions: wanted }: { permissions: string[] }) =>
+        wanted.every((permission) => permissions.granted.has(permission)),
+      request: async ({ permissions: wanted }: { permissions: string[] }) => {
+        if (permissions.refuse) return false;
+        wanted.forEach((permission) => permissions.granted.add(permission));
+        return true;
+      },
+      remove: async ({ permissions: wanted }: { permissions: string[] }) => {
+        wanted.forEach((permission) => permissions.granted.delete(permission));
+        return true;
       },
     },
     windows: {
@@ -177,6 +243,9 @@ export function installFakeChrome(): FakeChrome {
     addTab,
     badge,
     fire: { startup: () => onStartup.fire(), installed: () => onInstalled.fire() },
+    tabGroups,
+    addTabGroup,
+    permissions,
     failNextWrite: () => {
       failWrite = true;
     },
