@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Park your tabs. Come back later.",
   "minimum_chrome_version": "116",
-  "permissions": ["tabs", "storage"],
+  "permissions": ["tabs", "storage", "favicon"],
   "optional_permissions": ["tabGroups"],
   "background": {
     "service_worker": "background.js",

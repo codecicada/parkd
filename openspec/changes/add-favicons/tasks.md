@@ -13,9 +13,10 @@
   - tdd: yes — rows have no image today
   - red: AssertionError: expected [ 'tab-link', 'tab-link' ] to deeply equal [ 'favicon', 'favicon' ]
   - Accept: each tab row's first child before the link is an image whose `src` names that tab's URL and `size=16`, with an empty `alt` and `draggable="false"`; the link text, title attribute and restore on click are unchanged ("Site icon", "No cached icon")
-- [ ] 2.2 Add `favicon` to `permissions` in `public/manifest.json`; verify with `npm run package` and that `dist/manifest.json` has `permissions` `["tabs", "storage", "favicon"]`
+- [x] 2.2 Add `favicon` to `permissions` in `public/manifest.json`; verify with `npm run package` and that `dist/manifest.json` has `permissions` `["tabs", "storage", "favicon"]`
   - tdd: no — manifest entry; its effect is checked in Chrome in 3.2
   - Accept: the built manifest names `favicon` and no `web_accessible_resources`
+  - verified: package exits 0; `dist/manifest.json` has `permissions` `["tabs","storage","favicon"]`, `optional_permissions` `["tabGroups"]` and no `web_accessible_resources`
 - [ ] 2.3 Describe the icons and the `favicon` permission in `README.md`, `store/listing.md` and `PRIVACY.md`, including their permission tables and the store's justification; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each says the icons come from Chrome's local cache, that parkd stores no icon and makes no request, and why `favicon` is needed
