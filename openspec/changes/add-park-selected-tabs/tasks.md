@@ -26,9 +26,10 @@
 - [x] 3.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate add-park-selected-tabs --strict`; verify every command exits 0
   - tdd: no — integration check
   - Accept: all four pass on the final tree
-- [ ] 3.2 Load `dist/` unpacked in Chrome, Ctrl-click two tabs of a window and click the toolbar icon; then click it again with no extra tab selected; verify by eye against the spec scenarios
+- [x] 3.2 Load `dist/` unpacked in Chrome, Ctrl-click two tabs of a window and click the toolbar icon; then click it again with no extra tab selected; verify by eye against the spec scenarios
   - tdd: no — manual check; toolbar parking cannot be driven headless
   - Accept: the first click parks only the two selected tabs and leaves the others open; the second parks the rest of the window
+  - verified: by the maintainer in Chrome on 2026-12-21, unpacked from `dist/`; both clicks behaved as specified
 
 ## Workflow follow-up
 
