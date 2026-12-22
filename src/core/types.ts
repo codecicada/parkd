@@ -33,6 +33,8 @@ export interface TabInfo {
   url?: string;
   title?: string;
   pinned: boolean;
+  /** Selected in the tab strip; Chrome always counts the current tab. */
+  highlighted?: boolean;
 }
 
 export const emptyState = (): ParkdState => ({ version: 1, groups: [] });

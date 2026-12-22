@@ -1,17 +1,18 @@
 import { addGroup, buildGroup } from "../core/groups";
-import { isParkable } from "../core/parkable";
+import { tabsToPark } from "../core/parkable";
 import { listUrl, openOrFocusList } from "./list-tab";
 import { readState, serialize, writeState } from "./store";
 
 /**
- * Parks every parkable tab of a window. The list page is shown first so the window
- * survives, and tabs are closed only once their group is stored.
+ * Parks the selected tabs of a window when two or more are selected, and every parkable
+ * tab otherwise. The selection is read before the list page takes focus, which changes
+ * it. The list page is shown first so the window survives, and tabs are closed only once
+ * their group is stored.
  */
 export async function parkWindow(windowId: number, now = Date.now()): Promise<void> {
   const url = listUrl();
-  const tabs = (await chrome.tabs.query({ windowId })).filter(
-    (tab) => tab.id !== undefined && isParkable(tab, url),
-  );
+  const all = (await chrome.tabs.query({ windowId })).filter((tab) => tab.id !== undefined);
+  const tabs = tabsToPark(all, url);
 
   await openOrFocusList(windowId);
   if (tabs.length === 0) return;

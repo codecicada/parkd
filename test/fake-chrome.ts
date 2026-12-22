@@ -9,6 +9,7 @@ export interface FakeTab {
   title: string;
   pinned: boolean;
   active: boolean;
+  highlighted: boolean;
 }
 
 export interface FakeChrome {
@@ -39,15 +40,22 @@ export function installFakeChrome(): FakeChrome {
       title: tab.url,
       pinned: false,
       active: false,
+      highlighted: false,
       ...tab,
     };
     tabs.push(created);
     return created;
   };
 
+  // Activating a tab, as Chrome does, also makes it the window's only highlighted tab.
   const setActive = (tab: FakeTab) => {
-    for (const other of tabs) if (other.windowId === tab.windowId) other.active = false;
+    for (const other of tabs) {
+      if (other.windowId !== tab.windowId) continue;
+      other.active = false;
+      other.highlighted = false;
+    }
     tab.active = true;
+    tab.highlighted = true;
   };
 
   const api = {
