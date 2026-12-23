@@ -29,6 +29,7 @@
   - tdd: no — integration check
   - Accept: all four pass on the final tree
   - verified: typecheck 0, 258 tests passed, package 0, validate passed; `dist/manifest.json` has `permissions` `["tabs","storage","favicon","contextMenus"]` and `optional_permissions` `["tabGroups"]`
-- [ ] 3.2 In Chrome, reload `dist/` unpacked over the installed parkd; right-click the icon and use "Park this tab" on a tab among others, on a window's only tab, on a pinned tab and on `chrome://settings/`; restart Chrome and check the item again; verify by eye against the spec scenarios
+- [x] 3.2 In Chrome, reload `dist/` unpacked over the installed parkd; right-click the icon and use "Park this tab" on a tab among others, on a window's only tab, on a pinned tab and on `chrome://settings/`; restart Chrome and check the item again; verify by eye against the spec scenarios
   - tdd: no — needs a real browser
   - Accept: parkd stays enabled with no new permission prompt; each step matches its scenario; after the restart the menu shows the item once
+  - verified: on 2026-12-22 the user ran each step (update over the installed parkd, a tab among others, a window's only tab, a pinned tab, `chrome://settings/`, a Chrome restart) and reported it passed; the screenshot shows the parkd icon's menu with "Park this tab" once, above Chrome's own items
