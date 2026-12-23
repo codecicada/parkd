@@ -2,8 +2,9 @@
 
 ## 1. Park one tab
 
-- [ ] 1.1 Add `parkTab(tab, now)` to `src/chrome/park.ts`, sharing the split, save and close with `parkWindow`, with tests in `src/chrome/park.test.ts`; verify with `npx vitest run src/chrome/park.test.ts`
+- [x] 1.1 Add `parkTab(tab, now)` to `src/chrome/park.ts`, sharing the split, save and close with `parkWindow`, with tests in `src/chrome/park.test.ts`; verify with `npx vitest run src/chrome/park.test.ts`
   - tdd: yes — `parkTab` does not exist yet
+  - red: TypeError: parkTab is not a function
   - Accept: with tabs A, B and C, parking B saves one group holding only B, closes B, leaves A and C, and opens no list page; parking the window's only tab saves it and leaves the list page open in that window; a pinned tab or a `chrome://settings/` tab saves and closes nothing; with "Keep Chrome tab groups" on and granted, a tab in a blue "Work" group gives a group named "Work", coloured blue; every `parkWindow` test still passes ("Park the current tab", "Last tab of the window", "Tab that cannot be parked", "Tab in a Chrome tab group")
 
 ## 2. Icon menu
