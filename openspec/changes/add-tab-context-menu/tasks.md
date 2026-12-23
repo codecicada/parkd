@@ -14,9 +14,10 @@
   - red: Error: Cannot find module './menu' imported from src/chrome/menu.test.ts
   - red: with `removeAll` taken out, the start-up test fails: AssertionError: expected [ Array(1) ] to deeply equal []
   - Accept: after install, and again after a start-up, exactly one item exists with id "park-tab", title "Park this tab" and contexts `["action"]`; clicking it from tab B parks B alone; a click with no tab or another item id parks nothing ("Item always present", "Park the current tab")
-- [ ] 2.2 Call `watchMenu()` at the top level of `src/background.ts` and add `contextMenus` to `permissions` in `public/manifest.json`; verify with `npm run typecheck`, `npm run package`, that `dist/manifest.json` has `permissions` `["tabs", "storage", "favicon", "contextMenus"]`, and that `dist/background.js` creates the "park-tab" item
+- [x] 2.2 Call `watchMenu()` at the top level of `src/background.ts` and add `contextMenus` to `permissions` in `public/manifest.json`; verify with `npm run typecheck`, `npm run package`, that `dist/manifest.json` has `permissions` `["tabs", "storage", "favicon", "contextMenus"]`, and that `dist/background.js` creates the "park-tab" item
   - tdd: no — wiring and manifest entry; checked in Chrome in 3.2
   - Accept: the build passes and names the permission and the item
+  - verified: typecheck and package exit 0; `dist/manifest.json` has `permissions` `["tabs","storage","favicon","contextMenus"]`; `dist/background.js` holds the `park-tab` id, the "Park this tab" title and the `contextMenus.removeAll` call
 - [ ] 2.3 Describe "Park this tab" and the `contextMenus` permission in `README.md`, `store/listing.md` and `PRIVACY.md`, including their permission tables and the store's justification; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each says the item is in the parkd icon's right-click menu, parks only the current tab, and why `contextMenus` is needed
