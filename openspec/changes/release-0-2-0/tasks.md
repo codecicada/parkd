@@ -9,8 +9,9 @@
 
 ## 2. Store material
 
-- [ ] 2.1 Retake `store/screenshots/list.png` and `store/screenshots/transfer.png` as `store/README.md` describes: the packaged build loaded unpacked in headless Chrome at 1280×800, light scheme, device scale 1, with sample tabs on `example.com`, `example.org` and `example.net` only, written straight into `chrome.storage.local`; keep the capture script outside the repository; verify with `file store/screenshots/*.png` and by eye
+- [x] 2.1 Retake `store/screenshots/list.png` and `store/screenshots/transfer.png` as `store/README.md` describes: the packaged build loaded unpacked in headless Chrome at 1280×800, light scheme, device scale 1, with sample tabs on `example.com`, `example.org` and `example.net` only, written straight into `chrome.storage.local`; keep the capture script outside the repository; verify with `file store/screenshots/*.png` and by eye
   - tdd: no — images
+  - verified: both captured from the 0.2.0 `dist/` in Chrome for Testing 151, headless, 1280×800, light, scale 1, UTC, en-US, scrollbars hidden; `file` reports 1280 x 800 PNG for each; checked by eye: the list shows a named group, a kept group (Keep highlighted) and an unnamed one, Chrome's fallback icons (a fresh profile has no icon cache), the filter field and the Rename, Keep, New window, Restore and Delete buttons; only `example.com`, `example.org` and `example.net` URLs appear
   - Accept: both are 1280×800 PNGs; the list shows named and unnamed groups, a kept group, site icons or Chrome's fallback icons, the filter field and the group buttons; no real browsing data appears
 - [ ] 2.2 Read `store/listing.md` and `store/README.md` against the 0.2.0 features and fix anything stale, such as the screenshot captions or the description; verify by reading both against `CHANGELOG.md`
   - tdd: no — documentation
