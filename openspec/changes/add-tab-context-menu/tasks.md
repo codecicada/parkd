@@ -9,8 +9,10 @@
 
 ## 2. Icon menu
 
-- [ ] 2.1 Give the fake Chrome in `test/fake-chrome.ts` `contextMenus.create`, `removeAll` and `onClicked`; add `watchMenu()` in a new `src/chrome/menu.ts` that rebuilds the "park-tab" item on install and on start-up and parks the clicked tab, with tests in `src/chrome/menu.test.ts`; verify with `npx vitest run src/chrome/menu.test.ts`
+- [x] 2.1 Give the fake Chrome in `test/fake-chrome.ts` `contextMenus.create`, `removeAll` and `onClicked`; add `watchMenu()` in a new `src/chrome/menu.ts` that rebuilds the "park-tab" item on install and on start-up and parks the clicked tab, with tests in `src/chrome/menu.test.ts`; verify with `npx vitest run src/chrome/menu.test.ts`
   - tdd: yes — the module does not exist yet
+  - red: Error: Cannot find module './menu' imported from src/chrome/menu.test.ts
+  - red: with `removeAll` taken out, the start-up test fails: AssertionError: expected [ Array(1) ] to deeply equal []
   - Accept: after install, and again after a start-up, exactly one item exists with id "park-tab", title "Park this tab" and contexts `["action"]`; clicking it from tab B parks B alone; a click with no tab or another item id parks nothing ("Item always present", "Park the current tab")
 - [ ] 2.2 Call `watchMenu()` at the top level of `src/background.ts` and add `contextMenus` to `permissions` in `public/manifest.json`; verify with `npm run typecheck`, `npm run package`, that `dist/manifest.json` has `permissions` `["tabs", "storage", "favicon", "contextMenus"]`, and that `dist/background.js` creates the "park-tab" item
   - tdd: no — wiring and manifest entry; checked in Chrome in 3.2
