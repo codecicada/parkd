@@ -20,8 +20,9 @@
 
 ## 3. Integration
 
-- [ ] 3.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate release-0-2-0 --strict`; check that `parkd-0.2.0.zip` exists, its `manifest.json` says 0.2.0, and it holds only build output; verify every command exits 0
+- [x] 3.1 Run `npm run typecheck`, `npm test`, `npm run package` and `openspec validate release-0-2-0 --strict`; check that `parkd-0.2.0.zip` exists, its `manifest.json` says 0.2.0, and it holds only build output; verify every command exits 0
   - tdd: no — integration check
+  - verified: on 2026-12-22, `npm run typecheck` 0; `npm test` 258 passed in 20 files; `npm run package` 0; `openspec validate release-0-2-0 --strict` 0; `parkd-0.2.0.zip` holds 16 entries, none a source map, TypeScript file or dotfile; its `manifest.json` says version 0.2.0, `permissions` `["tabs","storage","favicon","contextMenus"]`, `optional_permissions` `["tabGroups"]`
   - Accept: all four pass; the zip's manifest names version 0.2.0 and `permissions` `["tabs","storage","favicon","contextMenus"]` with `optional_permissions` `["tabGroups"]`
 - [ ] 3.2 In Chrome, load the unzipped `parkd-0.2.0.zip` with Load unpacked and check that `chrome://extensions` shows version 0.2.0 and the list page opens; verify by eye
   - tdd: no — needs a real browser
