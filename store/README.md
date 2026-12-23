@@ -21,7 +21,11 @@ The store icon is [public/icons/128.png](../public/icons/128.png): 96×96 artwor
 extension in headless Chromium at a 1280×800 viewport, light color scheme, device scale 1.
 The list was filled with sample tabs on `example.com`, `example.org` and `example.net`
 written straight into `chrome.storage.local`, so no real browsing data appears. Retake
-them when a page changes visibly, with sample data only.
+them when a page changes visibly, with sample data only. Recent Chromium builds ignore
+`--load-extension` unless started with
+`--disable-features=DisableLoadExtensionCommandLineSwitch`; `--hide-scrollbars` keeps
+scrollbars out of the shot. A fresh profile has no icon cache, so the list shows Chrome's
+fallback site icons.
 
 **Promo tile.** Drawn as SVG from the icon's shapes and colors, then rendered:
 

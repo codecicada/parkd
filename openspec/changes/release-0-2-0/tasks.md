@@ -13,8 +13,9 @@
   - tdd: no — images
   - verified: both captured from the 0.2.0 `dist/` in Chrome for Testing 151, headless, 1280×800, light, scale 1, UTC, en-US, scrollbars hidden; `file` reports 1280 x 800 PNG for each; checked by eye: the list shows a named group, a kept group (Keep highlighted) and an unnamed one, Chrome's fallback icons (a fresh profile has no icon cache), the filter field and the Rename, Keep, New window, Restore and Delete buttons; only `example.com`, `example.org` and `example.net` URLs appear
   - Accept: both are 1280×800 PNGs; the list shows named and unnamed groups, a kept group, site icons or Chrome's fallback icons, the filter field and the group buttons; no real browsing data appears
-- [ ] 2.2 Read `store/listing.md` and `store/README.md` against the 0.2.0 features and fix anything stale, such as the screenshot captions or the description; verify by reading both against `CHANGELOG.md`
+- [x] 2.2 Read `store/listing.md` and `store/README.md` against the 0.2.0 features and fix anything stale, such as the screenshot captions or the description; verify by reading both against `CHANGELOG.md`
   - tdd: no — documentation
+  - verified: read `store/listing.md` against `CHANGELOG.md` 0.2.0: each feature is described once, the 5-second undo matches `UNDO_SHOWN_MS` in `src/list/undo-bar.ts`, "Four permissions" and the five justification rows match `public/manifest.json` (`tabs`, `storage`, `favicon`, `contextMenus`; `tabGroups` optional); nothing in it needed changing; `store/README.md` gained the launch flags and the fallback-icon note for the next retake; the changelog's undo line now says 5 seconds, as the listing does
   - Accept: the listing describes every 0.2.0 feature once, its permission count and justification rows match `public/manifest.json`, and `store/README.md` still matches how the images were made
 
 ## 3. Integration

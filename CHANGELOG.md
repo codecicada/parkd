@@ -8,7 +8,7 @@ Notable changes to parkd, newest first. The format follows
 
 ### Added
 
-- Undo: deleting a tab or a group from the list can be undone for a few seconds.
+- Undo: deleting a tab or a group from the list can be undone for 5 seconds.
 - Park only some tabs: select two or more tabs first, and only those are parked.
 - A keyboard shortcut, Alt+Shift+Period (Option+Shift+Period on a Mac), parks like a click
   on the icon; change it at `chrome://extensions/shortcuts`.
