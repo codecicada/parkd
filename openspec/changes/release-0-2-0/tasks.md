@@ -2,8 +2,9 @@
 
 ## 1. Version
 
-- [ ] 1.1 Set the version to 0.2.0 in `package.json`, the two root entries of `package-lock.json` (its top-level `version` and `packages[""].version`, no dependency entry) and `public/manifest.json`; add a `## [0.2.0] - 2026-12-23` entry to `CHANGELOG.md` listing what changed since 0.1.0 under Added and Fixed, with the permissions 0.2.0 adds, and date the 0.1.0 entry `2026-10-29`; verify with `npx vitest run test/release.test.ts`, after first watching it fail with only the version files bumped
+- [x] 1.1 Set the version to 0.2.0 in `package.json`, the two root entries of `package-lock.json` (its top-level `version` and `packages[""].version`, no dependency entry) and `public/manifest.json`; add a `## [0.2.0] - 2026-12-23` entry to `CHANGELOG.md` listing what changed since 0.1.0 under Added and Fixed, with the permissions 0.2.0 adds, and date the 0.1.0 entry `2026-10-29`; verify with `npx vitest run test/release.test.ts`, after first watching it fail with only the version files bumped
   - tdd: no — no new behavior; the existing version check in `test/release.test.ts` is the guard, and it is seen failing before the changelog entry lands
+  - verified: with only the version files at 0.2.0, `npx vitest run test/release.test.ts` failed: AssertionError: expected 'CHANGELOG.md\'s newest entry is 0.1.0…' to be undefined; with the 0.2.0 entry it passes 7 of 7; `package-lock.json` changes only its two root version lines
   - Accept: `package.json`, `package-lock.json`'s root entries and `public/manifest.json` say 0.2.0 and nothing else in the lockfile changes; the newest changelog entry is 0.2.0 and names undo, parking selected tabs, the shortcut, group names, Keep, New window, the filter, the count and its option, keeping Chrome tab groups, site icons and Park this tab, and the narrow header fix; it says `favicon` and `contextMenus` are added and `tabGroups` is optional; 0.1.0 reads `2026-10-29`
 
 ## 2. Store material
