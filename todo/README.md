@@ -17,7 +17,7 @@ files the one before it just changed.
 | 8 | add-badge-count — done, archived as `2026-12-22-add-badge-count` | Organize | none |
 | 9 | keep-tab-groups — done, archived as `2026-12-22-keep-tab-groups` | Fidelity | `tabGroups` |
 | 10 | add-favicons — done, archived as `2026-12-22-add-favicons` | Fidelity | `favicon` |
-| 11 | [add-tab-context-menu](add-tab-context-menu.md) | Maybe | `contextMenus` |
+| 11 | add-tab-context-menu — done, archived as `2026-12-22-add-tab-context-menu` | Maybe | `contextMenus` |
 
 ## Rules every plan keeps
 

@@ -1,8 +1,10 @@
 import { isAction, runAction } from "./chrome/actions";
 import { watchBadge } from "./chrome/badge";
+import { watchMenu } from "./chrome/menu";
 import { parkWindow } from "./chrome/park";
 
 watchBadge();
+watchMenu();
 
 chrome.action.onClicked.addListener((tab) => {
   if (tab.windowId === undefined) return;

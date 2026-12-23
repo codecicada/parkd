@@ -44,6 +44,10 @@ export interface FakeChrome {
   addTabGroup(group: Partial<FakeTabGroup> & { title: string; color: string }): FakeTabGroup;
   /** Optional permissions granted now; `permissions.request` grants unless `refuse` is set. */
   permissions: { granted: Set<string>; refuse: boolean };
+  /** Context menu items as `contextMenus` holds them, and the errors `create` reported. */
+  menus: { items: { id: string; title: string; contexts: string[] }[]; errors: string[] };
+  /** Fires `contextMenus.onClicked`, as Chrome does when a menu item is chosen. */
+  clickMenu(menuItemId: string, tab?: { id?: number; windowId?: number }): void;
 }
 
 /** A `chrome.events.Event` stand-in: listeners are called in order, synchronously. */
@@ -71,6 +75,8 @@ export function installFakeChrome(): FakeChrome {
   const onChanged = fakeEvent<[StorageChanges, string]>();
   const onStartup = fakeEvent<[]>();
   const onInstalled = fakeEvent<[]>();
+  const onMenuClicked = fakeEvent<[{ menuItemId: string }, { id?: number; windowId?: number } | undefined]>();
+  const menus: FakeChrome["menus"] = { items: [], errors: [] };
   const tabGroups = new Map<number, FakeTabGroup>();
   let nextGroupId = 100;
   const permissions: FakeChrome["permissions"] = { granted: new Set(), refuse: false };
@@ -170,6 +176,22 @@ export function installFakeChrome(): FakeChrome {
         for (const id of list) tabs.splice(tabs.findIndex((t) => t.id === id), 1);
       },
     },
+    contextMenus: {
+      // Like Chrome, a duplicate id is reported through the callback, not thrown.
+      create: (props: { id: string; title: string; contexts: string[] }, callback?: () => void) => {
+        if (menus.items.some((item) => item.id === props.id)) {
+          menus.errors.push(`Cannot create item with duplicate id ${props.id}`);
+        } else {
+          menus.items.push({ id: props.id, title: props.title, contexts: [...props.contexts] });
+        }
+        callback?.();
+        return props.id;
+      },
+      removeAll: async () => {
+        menus.items.length = 0;
+      },
+      onClicked: { addListener: onMenuClicked.addListener },
+    },
     tabGroups: {
       get: async (id: number) => {
         needs("tabGroups");
@@ -247,6 +269,8 @@ export function installFakeChrome(): FakeChrome {
     tabGroups,
     addTabGroup,
     permissions,
+    menus,
+    clickMenu: (menuItemId, tab) => onMenuClicked.fire({ menuItemId }, tab),
     failNextWrite: () => {
       failWrite = true;
     },

@@ -16,6 +16,8 @@ Get parkd from the
   more tabs first (Shift-click, or Ctrl-click; ⌘-click on a Mac) to park only those.
   **Alt+Shift+Period** (Option+Shift+Period on a Mac) does the same as the click; change or
   set it at `chrome://extensions/shortcuts`.
+- **Park one tab** — right-click the parkd icon and choose **Park this tab** to park only the
+  current tab as a group of its own; the window's other tabs stay open.
 - **Count** — the toolbar icon shows how many tabs are parked. Turn it off in parkd's
   **Options** (right-click the icon).
 - **Tab groups** — turn on **Keep Chrome tab groups when parking** in the **Options** to park
@@ -62,6 +64,7 @@ No account, no cloud sync, no analytics, no ads. Your tabs stay in your browser.
 |---|---|
 | `tabs` | Read the URL and title of the tabs you park, and close and reopen them. |
 | `storage` | Keep your parked tabs and your options in the browser's local extension storage, and your latest delete in session storage so it can be undone. |
+| `contextMenus` | Add **Park this tab** to the right-click menu of the parkd icon. Chrome shows no warning for it. |
 | `favicon` | Show each parked tab's site icon from Chrome's own icon cache. Chrome shows no extra warning for it, since `tabs` already covers it. |
 | `tabGroups` (optional) | Asked for only when you turn on keeping tab groups: read a tab group's name and colour when you park, and set them again when you restore. Turning the option off gives it back. |
 

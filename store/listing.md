@@ -18,7 +18,7 @@ Park your tabs. Come back later.
 ```text
 parkd saves every tab of a window to a list, closes them, and gives them back when you need them.
 
-Click the parkd button: the tabs of the current window are parked as one dated group, and the window is free again. Select two or more tabs first (Shift-click, or Ctrl-click; ⌘-click on a Mac) to park only those. Alt+Shift+Period (Option+Shift+Period on a Mac) does the same from the keyboard; change it at chrome://extensions/shortcuts. The toolbar icon shows how many tabs are parked; turn the count off in the options. Turn on "Keep Chrome tab groups when parking" in the options to park each tab group as its own group, with its name and colour, and get it back as a tab group when you restore it. It is off by default.
+Click the parkd button: the tabs of the current window are parked as one dated group, and the window is free again. Select two or more tabs first (Shift-click, or Ctrl-click; ⌘-click on a Mac) to park only those. Alt+Shift+Period (Option+Shift+Period on a Mac) does the same from the keyboard; change it at chrome://extensions/shortcuts. Right-click the parkd icon and choose "Park this tab" to park only the current tab, leaving the rest of the window open. The toolbar icon shows how many tabs are parked; turn the count off in the options. Turn on "Keep Chrome tab groups when parking" in the options to park each tab group as its own group, with its name and colour, and get it back as a tab group when you restore it. It is off by default.
 
 From the list you can:
 • Restore one tab, one group, or everything.
@@ -35,7 +35,7 @@ Import / export turns your list into plain text, one "URL | title" per line, wit
 parkd stays small on purpose:
 • No account, no sync, no analytics, no ads.
 • No network requests. Your list lives in your browser's local storage.
-• Three permissions: tabs, storage, and favicon for the site icons. Tab groups is asked for only if you turn that option on.
+• Four permissions: tabs, storage, favicon for the site icons, and contextMenus for "Park this tab". Tab groups is asked for only if you turn that option on.
 
 parkd is open source under the MIT license: https://github.com/codecicada/parkd
 ```
@@ -74,6 +74,7 @@ parkd saves the open tabs of a window to a local list and restores them later.
 |---|---|
 | `tabs` | Reads the URL and title of each tab in the window the user parks, closes those tabs, and opens them again when the user restores them. |
 | `storage` | Keeps the list of parked tabs, and the user's two options (show the count on the toolbar icon, keep Chrome tab groups), in `chrome.storage.local` on the user's device so it survives a browser restart, and the latest deleted tab or group in `chrome.storage.session` so the user can undo the delete. |
+| `contextMenus` | Adds one item, "Park this tab", to the right-click menu of the extension's toolbar icon. Choosing it parks the current tab alone. No item is added to page or tab menus. |
 | `favicon` | Shows the site icon of each parked tab on the list page, read from Chrome's own icon cache through the extension's `_favicon` address. parkd stores no icon and requests none from a website. |
 | `tabGroups` (optional) | Requested only when the user turns on "Keep Chrome tab groups when parking" in the options, and removed when they turn it off. Reads the name and colour of the tab groups in the window the user parks, and sets them on the tabs the user restores. |
 

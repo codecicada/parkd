@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { EXTENSION_ORIGIN, installFakeChrome, type FakeChrome } from "../../test/fake-chrome";
 import { SETTINGS_KEY } from "../core/settings";
 import { readState } from "./store";
-import { parkWindow } from "./park";
+import { parkTab, parkWindow } from "./park";
 
 const LIST = `${EXTENSION_ORIGIN}list.html`;
 let fake: FakeChrome;
@@ -222,5 +222,68 @@ describe("parkWindow keeping Chrome tab groups", () => {
       { name: undefined, color: undefined, titles: ["C"], createdAt: 5000 },
     ]);
     expect(urls()).toEqual(["https://b.test/", LIST]);
+  });
+});
+
+describe("parkTab", () => {
+  const titles = async () => (await readState()).groups.map((g) => g.tabs.map((t) => t.title));
+
+  it("parks the one tab as a new group, closes it and leaves the others without a list page", async () => {
+    fake.addTab({ url: "https://a.test/", title: "A" });
+    const b = fake.addTab({ url: "https://b.test/", title: "B", active: true });
+    fake.addTab({ url: "https://c.test/", title: "C" });
+
+    await parkTab(b, 5000);
+
+    const { groups } = await readState();
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.createdAt).toBe(5000);
+    expect(await titles()).toEqual([["B"]]);
+    expect(urls()).toEqual(["https://a.test/", "https://c.test/"]);
+  });
+
+  it("opens the list page first when the tab is the window's only tab", async () => {
+    const a = fake.addTab({ url: "https://a.test/", title: "A", active: true });
+
+    await parkTab(a, 5000);
+
+    expect(await titles()).toEqual([["A"]]);
+    expect(urls()).toEqual([LIST]);
+    expect(fake.tabs[0]?.windowId).toBe(1);
+  });
+
+  it("saves and closes nothing for a pinned tab or a browser page", async () => {
+    const pinned = fake.addTab({ url: "https://p.test/", pinned: true });
+    const settings = fake.addTab({ url: "chrome://settings/" });
+    fake.addTab({ url: "https://a.test/" });
+
+    await parkTab(pinned, 5000);
+    await parkTab(settings, 5000);
+
+    expect((await readState()).groups).toEqual([]);
+    expect(urls()).toEqual(["https://p.test/", "chrome://settings/", "https://a.test/"]);
+  });
+
+  it("does nothing for a tab that is gone", async () => {
+    fake.addTab({ url: "https://a.test/" });
+
+    await parkTab({ ...fake.tabs[0]!, id: 999 }, 5000);
+
+    expect((await readState()).groups).toEqual([]);
+    expect(urls()).toEqual(["https://a.test/"]);
+  });
+
+  it("names and colours the group after the tab's Chrome tab group when that option is on", async () => {
+    fake.storage[SETTINGS_KEY] = { showBadge: true, keepTabGroups: true };
+    fake.permissions.granted.add("tabGroups");
+    const work = fake.addTabGroup({ title: "Work", color: "blue" });
+    const a = fake.addTab({ url: "https://a.test/", title: "A", groupId: work.id });
+    fake.addTab({ url: "https://b.test/", title: "B", groupId: work.id });
+
+    await parkTab(a, 5000);
+
+    const { groups } = await readState();
+    expect(groups.map(({ name, color }) => ({ name, color }))).toEqual([{ name: "Work", color: "blue" }]);
+    expect(urls()).toEqual(["https://b.test/"]);
   });
 });
