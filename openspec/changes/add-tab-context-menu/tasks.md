@@ -18,9 +18,10 @@
   - tdd: no — wiring and manifest entry; checked in Chrome in 3.2
   - Accept: the build passes and names the permission and the item
   - verified: typecheck and package exit 0; `dist/manifest.json` has `permissions` `["tabs","storage","favicon","contextMenus"]`; `dist/background.js` holds the `park-tab` id, the "Park this tab" title and the `contextMenus.removeAll` call
-- [ ] 2.3 Describe "Park this tab" and the `contextMenus` permission in `README.md`, `store/listing.md` and `PRIVACY.md`, including their permission tables and the store's justification; verify by reading each against the spec
+- [x] 2.3 Describe "Park this tab" and the `contextMenus` permission in `README.md`, `store/listing.md` and `PRIVACY.md`, including their permission tables and the store's justification; verify by reading each against the spec
   - tdd: no — documentation
   - Accept: each says the item is in the parkd icon's right-click menu, parks only the current tab, and why `contextMenus` is needed
+  - verified: README's Park one tab bullet and `contextMenus` row, the store's description sentence, permission count and justification row, and the privacy policy's `contextMenus` bullet each place the item in the icon's right-click menu, say it parks only the current tab, and say what `contextMenus` is for
 
 ## 3. Integration
 
