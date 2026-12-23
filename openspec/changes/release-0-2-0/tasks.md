@@ -24,9 +24,10 @@
   - tdd: no — integration check
   - verified: on 2026-12-22, `npm run typecheck` 0; `npm test` 258 passed in 20 files; `npm run package` 0; `openspec validate release-0-2-0 --strict` 0; `parkd-0.2.0.zip` holds 16 entries, none a source map, TypeScript file or dotfile; its `manifest.json` says version 0.2.0, `permissions` `["tabs","storage","favicon","contextMenus"]`, `optional_permissions` `["tabGroups"]`
   - Accept: all four pass; the zip's manifest names version 0.2.0 and `permissions` `["tabs","storage","favicon","contextMenus"]` with `optional_permissions` `["tabGroups"]`
-- [ ] 3.2 In Chrome, load the unzipped `parkd-0.2.0.zip` with Load unpacked and check that `chrome://extensions` shows version 0.2.0 and the list page opens; verify by eye
+- [x] 3.2 In Chrome, load the unzipped `parkd-0.2.0.zip` with Load unpacked and check that `chrome://extensions` shows version 0.2.0 and the list page opens; verify by eye
   - tdd: no — needs a real browser
   - Accept: version 0.2.0 shows and parkd works as before
+  - verified: on 2026-12-22 the user loaded the unzipped `parkd-0.2.0.zip` with Load unpacked; `chrome://extensions` shows "parkd 0.2.0"; parking a window of 11 tabs opened the list page with one dated group, each tab with its site icon, the filter field, and the Rename, Keep, New window, Restore and Delete buttons, and the toolbar icon showed the count 11
 
 ## Workflow follow-up
 
